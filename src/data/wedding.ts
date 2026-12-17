@@ -184,7 +184,7 @@ export const CHARACTER_REGISTRY: Record<'vasu' | 'riddhi' | 'couple', CharacterA
     characterId: 'couple',
     displayName: 'Vasu & Riddhi',
     outfitTheme: 'Coordinated Bridal & Groom Floral Ensemble',
-    assetSrc: null,
+    assetSrc: '/assets/characters/couple-mandap.png',
     supportedStates: ['walkingTogether', 'holdingHands', 'dancing', 'mandapFinale'],
   },
 };

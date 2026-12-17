@@ -9,8 +9,7 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
-import { RiddhiCharacter } from '@/components/characters/RiddhiCharacter';
-import { VasuCharacter } from '@/components/characters/VasuCharacter';
+import { CoupleScene } from '@/components/characters/CoupleScene';
 import { BotanicalCorner } from '@/components/florals/BotanicalCorner';
 import { SectionContainer } from '@/components/layout/SectionContainer';
 import { WEDDING_DATA } from '@/data/wedding';
@@ -278,26 +277,17 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
               </div>
             </div>
 
-            {/* Couple Portraits Standing Together */}
+            {/* Couple Holding Hands Portrait */}
             <div className="relative mt-6 flex items-end justify-center">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-4 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(246,214,222,0.45)_0%,rgba(253,224,207,0.28)_50%,rgba(255,253,249,0)_100%)] blur-2xl"
               />
-              <div className="flex h-[195px] items-end justify-center sm:h-[225px]">
-                <VasuCharacter
-                  state="smiling"
-                  paused={isMotionPaused}
-                  className="h-[195px] sm:h-[225px]"
-                />
-              </div>
-              <div className="-ml-4 flex h-[195px] items-end justify-center sm:-ml-3 sm:h-[225px]">
-                <RiddhiCharacter
-                  state="smiling"
-                  paused={isMotionPaused}
-                  className="h-[172px] sm:h-[198px]"
-                />
-              </div>
+              <CoupleScene
+                scene="holdingHands"
+                paused={isMotionPaused}
+                className="h-[220px] sm:h-[260px]"
+              />
             </div>
             <div
               aria-hidden="true"

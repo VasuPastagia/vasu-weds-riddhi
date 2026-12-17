@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import { ArrowUp, Check, Copy, Flower2, HeartHandshake, RotateCcw, Sparkles } from 'lucide-react';
-import { RiddhiCharacter } from '@/components/characters/RiddhiCharacter';
-import { VasuCharacter } from '@/components/characters/VasuCharacter';
+import { CoupleScene } from '@/components/characters/CoupleScene';
 import { BotanicalCorner } from '@/components/florals/BotanicalCorner';
 import { MandapCanopy } from '@/components/florals/MandapCanopy';
 import { SectionContainer } from '@/components/layout/SectionContainer';
@@ -186,20 +185,11 @@ export function WeddingFinaleSection({
 
               {/* Vasu & Riddhi Centered Inside the Mandap */}
               <div className="relative z-20 flex h-full w-full items-end justify-center pb-[4.5%]">
-                <div className="flex h-[58%] items-end justify-center">
-                  <VasuCharacter
-                    state="dancing"
-                    paused={isMotionPaused}
-                    className="h-full"
-                  />
-                </div>
-                <div className="-ml-3 flex h-[51%] items-end justify-center sm:-ml-4">
-                  <RiddhiCharacter
-                    state="dancing"
-                    paused={isMotionPaused}
-                    className="h-full"
-                  />
-                </div>
+                <CoupleScene
+                  scene="mandapFinale"
+                  paused={isMotionPaused}
+                  className="h-[60%]"
+                />
               </div>
             </div>
           </div>
