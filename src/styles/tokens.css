@@ -1,0 +1,103 @@
+/* ==========================================================================
+   BLOOMING TOGETHER — Design System Tokens
+   Vasu Weds Riddhi · 15 & 16 February 2027 · Surat, Gujarat, India
+   ========================================================================== */
+
+:root {
+  /* --- Core Palette: Ivory (Canvas & Paper) --- */
+  --color-ivory-50: #fffdf9;
+  --color-ivory-100: #fcf8f2;
+  --color-ivory-200: #f7f0e6;
+  --color-ivory-300: #ede2d3;
+
+  /* --- Core Palette: Blush Pink (Romance & Petals) --- */
+  --color-blush-50: #fdf5f7;
+  --color-blush-100: #fbe9ee;
+  --color-blush-200: #f6d6de;
+  --color-blush-300: #eeb8c6;
+  --color-blush-400: #e291a7;
+
+  /* --- Core Palette: Marigold Yellow (Auspicious Festivity) --- */
+  --color-marigold-100: #fef4dc;
+  --color-marigold-200: #fce3a6;
+  --color-marigold-300: #f9cb64;
+  --color-marigold-400: #f4a922;
+  --color-marigold-500: #d9860b;
+
+  /* --- Core Palette: Peach (Warmth & Sunset Glow) --- */
+  --color-peach-100: #fef0e8;
+  --color-peach-200: #fde0cf;
+  --color-peach-300: #f7c5a8;
+  --color-peach-400: #eba07a;
+
+  /* --- Core Palette: Sage Green (Botanical Foliage) --- */
+  --color-sage-100: #eef3ee;
+  --color-sage-200: #dce6dc;
+  --color-sage-300: #b8ccb9;
+  --color-sage-400: #7a9a7e;
+  --color-sage-500: #56765b;
+  --color-sage-600: #3d5641;
+
+  /* --- Core Palette: Rose Wine (Heritage Ink & High-Contrast Accents) --- */
+  --color-wine-500: #a33b61;
+  --color-wine-600: #8e2f52;
+  --color-wine-700: #7d2948;
+  --color-wine-800: #5e1d35;
+  --color-wine-900: #421324;
+  --color-wine-950: #2b0b17;
+
+  /* --- Semantic Surface & Text Tokens --- */
+  --surface-canvas: var(--color-ivory-100);
+  --surface-paper: var(--color-ivory-50);
+  --surface-tinted: var(--color-ivory-200);
+  --text-primary: var(--color-wine-950);
+  --text-secondary: var(--color-wine-800);
+  --text-muted: #6e4e59;
+  --border-floral: rgba(125, 41, 72, 0.14);
+  --border-gold: rgba(244, 169, 34, 0.35);
+
+  /* --- Watercolour Atmospheric Washes --- */
+  --wash-garden-blush: radial-gradient(
+    circle at 20% 20%,
+    rgba(246, 214, 222, 0.55) 0%,
+    rgba(247, 197, 168, 0.25) 42%,
+    rgba(252, 248, 242, 0) 75%
+  );
+  --wash-marigold-sun: radial-gradient(
+    circle at 80% 15%,
+    rgba(244, 169, 34, 0.22) 0%,
+    rgba(247, 197, 168, 0.2) 45%,
+    rgba(252, 248, 242, 0) 78%
+  );
+  --wash-sage-canopy: radial-gradient(
+    circle at 50% 85%,
+    rgba(122, 154, 126, 0.18) 0%,
+    rgba(252, 248, 242, 0) 70%
+  );
+
+  /* --- Typography --- */
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-script: 'Pinyon Script', 'Cormorant Garamond', cursive;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* --- Elevation & Shadows (Warm Wine-Tinted, Never Harsh Black) --- */
+  --shadow-card: 0 10px 30px -12px rgba(66, 19, 36, 0.1), 0 2px 8px -2px rgba(66, 19, 36, 0.05);
+  --shadow-floating: 0 20px 50px -18px rgba(66, 19, 36, 0.16), 0 4px 14px -4px rgba(244, 169, 34, 0.14);
+
+  /* --- Radii --- */
+  --radius-arch: 9999px 9999px 1.25rem 1.25rem;
+  --radius-card: 1.5rem;
+  --radius-pill: 9999px;
+
+  /* --- Motion Timing --- */
+  --ease-floral: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-reveal: 700ms;
+
+  /* --- Z-Index Scale --- */
+  --z-backdrop: 0;
+  --z-content: 10;
+  --z-characters: 20;
+  --z-petals: 30;
+  --z-nav: 40;
+  --z-entrance: 50;
+}

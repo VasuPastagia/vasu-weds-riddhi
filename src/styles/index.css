@@ -1,0 +1,134 @@
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--surface-canvas);
+    background-image: var(--wash-garden-blush), var(--wash-marigold-sun), var(--wash-sage-canopy);
+    background-attachment: scroll;
+    color: var(--text-primary);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    color: var(--color-wine-900);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-wine-700);
+    outline-offset: 3px;
+  }
+}
+
+/* Subtle Floral Paper & Arch Utilities */
+.floral-card {
+  background-color: rgba(255, 253, 249, 0.88);
+  border: 1px solid var(--border-floral);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(8px);
+}
+
+.jharokha-arch {
+  border-radius: var(--radius-arch);
+}
+
+/* 3D Envelope Geometry Helpers */
+.envelope-stage {
+  perspective: 1400px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Entrance & Botanical Compositor Keyframes (Opt-in when motion is permitted) */
+@keyframes floral-sway {
+  0%,
+  100% {
+    transform: rotate(-1.2deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(1.2deg) translate3d(0, 2px, 0);
+  }
+}
+
+@keyframes petal-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+  }
+  12% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--petal-drift-x, 28px), 104vh, 0) rotate(var(--petal-rotate, 220deg));
+  }
+}
+
+@keyframes seal-halo {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.08);
+  }
+}
+
+.animate-floral-sway {
+  transform-origin: top center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-floral-sway {
+    animation: floral-sway 5.5s ease-in-out infinite;
+  }
+
+  .animate-petal-fall {
+    animation: petal-fall var(--petal-duration, 12s) linear var(--petal-delay, 0s) infinite;
+  }
+
+  .animate-seal-halo {
+    animation: seal-halo 3.2s ease-in-out infinite;
+  }
+}
+
+/* Pause state for user-controlled motion toggle (WCAG 2.2.2) */
+.motion-paused .animate-floral-sway,
+.motion-paused .animate-petal-fall,
+.motion-paused .animate-seal-halo {
+  animation-play-state: paused !important;
+}
