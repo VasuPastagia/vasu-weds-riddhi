@@ -39,15 +39,20 @@
     outline: 2px solid var(--color-wine-700);
     outline-offset: 3px;
   }
+
+  input,
+  textarea,
+  select {
+    caret-color: var(--color-wine-700);
+  }
 }
 
 /* Subtle Floral Paper & Arch Utilities */
 .floral-card {
-  background-color: rgba(255, 253, 249, 0.88);
+  background-color: rgba(255, 253, 249, 0.94);
   border: 1px solid var(--border-floral);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
-  backdrop-filter: blur(8px);
 }
 
 .jharokha-arch {

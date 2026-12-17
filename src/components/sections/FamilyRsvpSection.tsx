@@ -100,15 +100,15 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from('.rsvp-reveal', {
-          y: 24,
-          opacity: 0,
+          y: 22,
+          opacity: 0.25,
           duration: 0.7,
           stagger: 0.1,
           ease: FLORAL_MOTION.easeOut,
-          clearProps: 'transform',
+          clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: scopeRef.current,
-            start: 'top 80%',
+            start: 'top 92%',
             once: true,
           },
         });
@@ -260,7 +260,7 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
             {/* Both Families Honored Side-by-Side */}
             <div className="mt-5 grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
               <div className="rounded-2xl border border-wine-700/15 bg-ivory-50/90 px-4 py-3">
-                <p className="text-[11px] font-semibold tracking-wider text-sage-600 uppercase">
+                <p className="text-xs font-semibold tracking-wider text-sage-600 uppercase">
                   Pastagia Family
                 </p>
                 <p className="mt-0.5 font-display text-lg font-semibold text-wine-950">
@@ -268,7 +268,7 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
                 </p>
               </div>
               <div className="rounded-2xl border border-wine-700/15 bg-ivory-50/90 px-4 py-3">
-                <p className="text-[11px] font-semibold tracking-wider text-sage-600 uppercase">
+                <p className="text-xs font-semibold tracking-wider text-sage-600 uppercase">
                   Rana Family
                 </p>
                 <p className="mt-0.5 font-display text-lg font-semibold text-wine-950">
@@ -301,7 +301,7 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
               <div
                 role="status"
                 aria-live="polite"
-                className="rounded-2xl border border-sage-400/45 bg-ivory-50/95 p-6 shadow-card sm:p-8"
+                className="rounded-2xl border border-sage-400/45 bg-ivory-50/95 p-6 sm:p-8"
               >
                 <div className="flex items-center gap-3">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sage-100 text-sage-600">
@@ -317,7 +317,7 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
                   </div>
                 </div>
 
-                <dl className="mt-5 space-y-2.5 rounded-xl bg-ivory-100/85 p-4 text-sm text-wine-900 ring-1 ring-wine-700/10">
+                <dl className="mt-5 space-y-2.5 rounded-xl bg-ivory-100/85 p-4 text-sm text-wine-900">
                   <div className="flex flex-wrap justify-between gap-2">
                     <dt className="font-medium text-wine-700">Response</dt>
                     <dd className="font-semibold">
@@ -391,13 +391,13 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
                 onSubmit={handleSubmit}
                 noValidate
                 aria-labelledby="rsvp-heading"
-                className="space-y-5 rounded-2xl border border-wine-700/15 bg-ivory-50/90 p-5 shadow-card sm:p-7"
+                className="space-y-5 rounded-2xl border border-wine-700/15 bg-ivory-50/90 p-5 sm:p-7"
               >
                 <div>
                   <h3 className="font-display text-2xl font-semibold text-wine-950">
                     Kindly Reply (RSVP)
                   </h3>
-                  <p className="mt-1 text-xs text-wine-800/80">
+                  <p className="mt-1 text-xs text-wine-muted">
                     Fields marked with <span aria-hidden="true">*</span> are required.
                   </p>
                 </div>
@@ -444,7 +444,7 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
                   <label htmlFor={phoneId} className="text-sm font-semibold text-wine-900">
                     Phone or WhatsApp Number <span aria-hidden="true">*</span>
                   </label>
-                  <span id={phoneHintId} className="text-xs text-wine-800/75">
+                  <span id={phoneHintId} className="text-xs text-wine-muted">
                     Format: 10-digit mobile number (or with country code).
                   </span>
                   <input
@@ -580,7 +580,7 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
                               />
                               <span>
                                 <span className="block font-semibold">{ev.name}</span>
-                                <span className="text-[11px] text-sage-600">
+                                <span className="text-xs text-sage-600">
                                   Day {ev.day} · {ev.timeLabel}
                                 </span>
                               </span>

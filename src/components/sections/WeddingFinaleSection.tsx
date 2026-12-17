@@ -52,15 +52,15 @@ export function WeddingFinaleSection({
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from('.finale-reveal', {
-          y: 26,
-          opacity: 0,
-          duration: 0.8,
-          stagger: 0.12,
+          y: 22,
+          opacity: 0.25,
+          duration: 0.75,
+          stagger: 0.1,
           ease: FLORAL_MOTION.easeOut,
-          clearProps: 'transform',
+          clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: scopeRef.current,
-            start: 'top 78%',
+            start: 'top 92%',
             once: true,
           },
         });
@@ -206,7 +206,7 @@ export function WeddingFinaleSection({
               <HeartHandshake className="h-4 w-4 text-blush-200" aria-hidden="true" />
             </button>
 
-            <p aria-live="polite" className="min-h-[1.25rem] text-xs font-medium text-sage-600">
+            <p aria-live="polite" className="min-h-[1.25rem] text-xs font-medium tabular-nums text-sage-600">
               {blessingCount > 0
                 ? `Blessings showered ${blessingCount} ${
                     blessingCount === 1 ? 'time' : 'times'
@@ -224,7 +224,7 @@ export function WeddingFinaleSection({
               <button
                 type="button"
                 onClick={handleCopyHashtag}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-wine-700/20 bg-ivory-50 px-4 py-1.5 text-xs font-semibold tracking-wider text-wine-900 uppercase transition-colors hover:bg-blush-50"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-wine-700/20 bg-ivory-50 px-4 py-2 text-xs font-semibold tracking-wider text-wine-900 uppercase transition-colors hover:bg-blush-50"
               >
                 {copiedHashtag ? (
                   <>
@@ -242,7 +242,7 @@ export function WeddingFinaleSection({
               <button
                 type="button"
                 onClick={onReplayEntrance}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-wine-700/20 bg-ivory-50 px-4 py-1.5 text-xs font-medium text-wine-800 transition-colors hover:bg-blush-50"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-wine-700/20 bg-ivory-50 px-4 py-2 text-xs font-medium text-wine-800 transition-colors hover:bg-blush-50"
               >
                 <RotateCcw className="h-3.5 w-3.5 text-wine-700" aria-hidden="true" />
                 <span>Replay Envelope</span>
@@ -250,7 +250,7 @@ export function WeddingFinaleSection({
 
               <a
                 href="#hero"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-wine-700/20 bg-ivory-50 px-4 py-1.5 text-xs font-medium text-wine-800 transition-colors hover:bg-blush-50"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-wine-700/20 bg-ivory-50 px-4 py-2 text-xs font-medium text-wine-800 transition-colors hover:bg-blush-50"
               >
                 <ArrowUp className="h-3.5 w-3.5 text-wine-700" aria-hidden="true" />
                 <span>Back to Top</span>

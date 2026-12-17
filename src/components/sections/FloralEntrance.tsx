@@ -208,7 +208,7 @@ export function FloralEntrance({ onOpenComplete }: FloralEntranceProps) {
           <button
             type="button"
             onClick={() => setIsMotionPaused((prev) => !prev)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-wine-700/20 bg-ivory-50/90 px-3.5 py-1.5 text-xs font-medium text-wine-900 shadow-sm backdrop-blur transition-colors hover:bg-blush-50"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-wine-700/20 bg-ivory-50/95 px-3.5 py-2 text-xs font-medium text-wine-900 shadow-sm transition-colors hover:bg-blush-50"
           >
             {isMotionPaused ? (
               <>
@@ -256,7 +256,7 @@ export function FloralEntrance({ onOpenComplete }: FloralEntranceProps) {
               {couple.groom.firstName} <span className="text-marigold-500">&amp;</span>{' '}
               {couple.bride.firstName}
             </h1>
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-[11px] font-medium text-wine-800 sm:text-xs">
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-wine-800">
               <span className="inline-flex items-center gap-1 rounded-full bg-blush-100/90 px-3 py-1">
                 <CalendarHeart className="h-3.5 w-3.5 text-wine-700" aria-hidden="true" />
                 {scheduleMeta.displayDates}
@@ -266,7 +266,7 @@ export function FloralEntrance({ onOpenComplete }: FloralEntranceProps) {
                 {scheduleMeta.city}, {scheduleMeta.state}
               </span>
             </div>
-            <p className="mt-2.5 text-[11px] font-medium tracking-widest text-wine-700/80 uppercase">
+            <p className="mt-2.5 text-xs font-medium tracking-widest text-wine-muted uppercase">
               {couple.hashtag}
             </p>
           </div>
@@ -331,7 +331,7 @@ export function FloralEntrance({ onOpenComplete }: FloralEntranceProps) {
               <p className="font-script text-2xl text-wine-800 sm:text-3xl">
                 {couple.themeTitle}
               </p>
-              <p className="mt-0.5 text-[11px] font-semibold tracking-[0.22em] text-sage-600 uppercase">
+              <p className="mt-0.5 text-xs font-semibold tracking-[0.2em] text-sage-600 uppercase">
                 {couple.groom.firstName} &amp; {couple.bride.firstName} · {scheduleMeta.city}
               </p>
             </div>

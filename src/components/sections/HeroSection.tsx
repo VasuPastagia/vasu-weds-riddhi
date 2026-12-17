@@ -1,5 +1,5 @@
 import { useRef, useState, type RefObject } from 'react';
-import { CalendarHeart, ChevronDown, Flower2, Hand, MapPin, Sparkles } from 'lucide-react';
+import { CalendarHeart, Flower2, Hand, MapPin, Sparkles } from 'lucide-react';
 import { RiddhiCharacter } from '@/components/characters/RiddhiCharacter';
 import { VasuCharacter } from '@/components/characters/VasuCharacter';
 import { BotanicalCorner } from '@/components/florals/BotanicalCorner';
@@ -138,7 +138,7 @@ export function HeroSection({
               {couple.themeTitle}
             </p>
 
-            <p className="hero-stagger mt-1 text-[11px] font-semibold tracking-[0.22em] text-sage-600 uppercase sm:text-xs">
+            <p className="hero-stagger mt-1 text-xs font-semibold tracking-[0.22em] text-sage-600 uppercase">
               With the Blessings of Our Families
             </p>
 
@@ -211,7 +211,7 @@ export function HeroSection({
               </h1>
 
               {/* Parent Blessings Anchored Under Each Respective Name */}
-              <div className="mt-1.5 grid grid-cols-[1fr_auto_1fr] items-start gap-1 text-[11px] leading-snug text-wine-800/85 sm:gap-4 sm:text-xs">
+              <div className="mt-1.5 grid grid-cols-[1fr_auto_1fr] items-start gap-1 text-xs leading-snug text-wine-muted sm:gap-4">
                 <p>
                   <span className="block text-sage-600">Son of</span>
                   {couple.groom.parents}
@@ -255,17 +255,6 @@ export function HeroSection({
                 <Sparkles className="h-3.5 w-3.5 text-marigold-500" aria-hidden="true" />
                 {couple.hashtag}
               </span>
-            </div>
-
-            {/* Scroll Prompt */}
-            <div className="hero-stagger mt-5">
-              <a
-                href="#day-one"
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold tracking-wider text-wine-700 uppercase transition-colors hover:bg-blush-50 hover:text-wine-900"
-              >
-                <span>Explore Celebrations</span>
-                <ChevronDown className="h-4 w-4" aria-hidden="true" />
-              </a>
             </div>
           </div>
         </div>

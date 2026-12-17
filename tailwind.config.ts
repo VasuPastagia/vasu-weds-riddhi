@@ -46,6 +46,7 @@ const config: Config = {
           600: 'var(--color-sage-600)',
         },
         wine: {
+          muted: 'var(--text-muted)',
           500: 'var(--color-wine-500)',
           600: 'var(--color-wine-600)',
           700: 'var(--color-wine-700)',

@@ -9,6 +9,7 @@ import { NotFoundPage } from '@/components/sections/NotFoundPage';
 import { VenueSection } from '@/components/sections/VenueSection';
 import { WeddingFinaleSection } from '@/components/sections/WeddingFinaleSection';
 import { WEDDING_DATA } from '@/data/wedding';
+import { ScrollTrigger } from '@/lib/gsap';
 
 function isKnownRoute(pathname: string): boolean {
   const normalized = pathname.replace(/\/+$/, '') || '/';
@@ -44,6 +45,7 @@ export function App() {
   const handleEntranceComplete = useCallback(() => {
     setIsEntranceOpen(false);
     requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
       mainHeadingRef.current?.focus();
     });
   }, []);

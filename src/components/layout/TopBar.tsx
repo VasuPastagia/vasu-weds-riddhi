@@ -26,11 +26,11 @@ export function TopBar({
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
         <a
           href="#hero"
-          className="inline-flex items-center gap-2.5 rounded-full pr-2 text-wine-950 transition-colors hover:text-wine-700"
+          className="inline-flex min-h-[44px] items-center gap-2.5 rounded-full pr-2 text-wine-950 transition-colors hover:text-wine-700"
         >
           <VRMonogram className="h-9 w-9 shrink-0 rounded-full shadow-sm" showSealRing={false} />
           <span className="font-display text-base font-semibold tracking-wide sm:text-lg">
-            {couple.groom.firstName} <span className="text-marigold-500">&amp;</span>{' '}
+            {couple.groom.firstName} <span className="text-wine-700">&amp;</span>{' '}
             {couple.bride.firstName}
           </span>
         </a>
@@ -38,37 +38,37 @@ export function TopBar({
         <nav aria-label="Section navigation" className="hidden items-center gap-1 md:flex">
           <a
             href="#hero"
-            className="rounded-full px-3 py-1.5 text-xs font-medium text-wine-800 transition-colors hover:bg-blush-50 hover:text-wine-950"
+            className="inline-flex min-h-[44px] items-center rounded-full px-3 py-2 text-xs font-medium text-wine-800 transition-colors hover:bg-blush-50 hover:text-wine-950"
           >
             Couple
           </a>
           <a
             href="#day-one"
-            className="rounded-full px-3 py-1.5 text-xs font-medium text-wine-800 transition-colors hover:bg-blush-50 hover:text-wine-950"
+            className="inline-flex min-h-[44px] items-center rounded-full px-3 py-2 text-xs font-medium text-wine-800 transition-colors hover:bg-blush-50 hover:text-wine-950"
           >
             Day 1
           </a>
           <a
             href="#day-two"
-            className="rounded-full px-3 py-1.5 text-xs font-medium text-wine-800 transition-colors hover:bg-blush-50 hover:text-wine-950"
+            className="inline-flex min-h-[44px] items-center rounded-full px-3 py-2 text-xs font-medium text-wine-800 transition-colors hover:bg-blush-50 hover:text-wine-950"
           >
             Day 2
           </a>
           <a
             href="#venue"
-            className="rounded-full px-3 py-1.5 text-xs font-medium text-wine-800 transition-colors hover:bg-blush-50 hover:text-wine-950"
+            className="inline-flex min-h-[44px] items-center rounded-full px-3 py-2 text-xs font-medium text-wine-800 transition-colors hover:bg-blush-50 hover:text-wine-950"
           >
             Venue
           </a>
           <a
             href="#family-rsvp"
-            className="rounded-full px-3 py-1.5 text-xs font-medium text-wine-800 transition-colors hover:bg-blush-50 hover:text-wine-950"
+            className="inline-flex min-h-[44px] items-center rounded-full px-3 py-2 text-xs font-medium text-wine-800 transition-colors hover:bg-blush-50 hover:text-wine-950"
           >
             RSVP
           </a>
           <a
             href="#finale"
-            className="rounded-full px-3 py-1.5 text-xs font-medium text-wine-800 transition-colors hover:bg-blush-50 hover:text-wine-950"
+            className="inline-flex min-h-[44px] items-center rounded-full px-3 py-2 text-xs font-medium text-wine-800 transition-colors hover:bg-blush-50 hover:text-wine-950"
           >
             Mandap
           </a>
@@ -79,7 +79,7 @@ export function TopBar({
             <button
               type="button"
               onClick={onToggleMotion}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-wine-700/20 bg-ivory-50 px-3 py-1.5 text-xs font-medium text-wine-900 transition-colors hover:bg-blush-50"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full border border-wine-700/20 bg-ivory-50 px-3 py-2 text-xs font-medium text-wine-900 transition-colors hover:bg-blush-50"
             >
               {isMotionPaused ? (
                 <>
@@ -101,7 +101,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onReplayEntrance}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-wine-700/20 bg-ivory-50 px-2.5 py-1.5 text-xs font-medium text-wine-800 transition-colors hover:bg-blush-50 sm:px-3"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-wine-700/20 bg-ivory-50 px-3 py-2 text-xs font-medium text-wine-800 transition-colors hover:bg-blush-50 sm:px-3.5"
           >
             <RotateCcw className="h-3.5 w-3.5 text-wine-700" aria-hidden="true" />
             <span className="sm:hidden">Envelope</span>

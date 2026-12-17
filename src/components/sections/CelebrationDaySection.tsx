@@ -54,8 +54,8 @@ interface SwatchSelectorRowProps {
 
 function SwatchSelectorRow({ label, options, selectedIndex, onSelect }: SwatchSelectorRowProps) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <span className="min-w-[46px] text-[10px] font-semibold tracking-wide text-wine-800/75 uppercase">
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="min-w-[50px] text-xs font-semibold tracking-wide text-wine-muted uppercase">
         {label}:
       </span>
       {options.map((swatch, idx) => {
@@ -66,15 +66,15 @@ function SwatchSelectorRow({ label, options, selectedIndex, onSelect }: SwatchSe
             type="button"
             aria-pressed={isActive}
             onClick={() => onSelect(idx)}
-            className={`inline-flex min-h-[28px] items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
               isActive
-                ? 'bg-wine-700 text-ivory-50 shadow-sm'
-                : 'border border-wine-700/15 bg-ivory-50 text-wine-900 hover:bg-blush-50'
+                ? 'bg-wine-700 text-ivory-50'
+                : 'border border-wine-700/20 bg-ivory-50 text-wine-900 hover:bg-blush-50'
             }`}
           >
             <span
               aria-hidden="true"
-              className="h-2.5 w-2.5 shrink-0 rounded-full border border-wine-950/20"
+              className="h-3 w-3 shrink-0 rounded-full border border-wine-950/20"
               style={{ backgroundColor: swatch.hex }}
             />
             <span>{swatch.name}</span>
@@ -99,7 +99,7 @@ function CeremonyCard({ event, cardAccent, timelineDot }: CeremonyCardProps) {
   const selectedLady = event.ladyOptions[ladiesIdx] ?? event.ladyOptions[0];
 
   return (
-    <li className={`day-reveal relative rounded-2xl border p-3.5 shadow-sm sm:p-5 ${cardAccent}`}>
+    <li className={`day-reveal relative rounded-2xl border p-3.5 sm:p-5 ${cardAccent}`}>
       <span
         aria-hidden="true"
         className={`absolute -left-[23px] top-6 h-3 w-3 rounded-full ring-4 sm:-left-[27px] ${timelineDot}`}
@@ -109,14 +109,14 @@ function CeremonyCard({ event, cardAccent, timelineDot }: CeremonyCardProps) {
         <h3 className="font-display text-xl font-semibold text-wine-950 sm:text-2xl">
           {event.name}
         </h3>
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-marigold-100 px-3 py-1 text-xs font-semibold text-wine-900">
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-marigold-100 px-3 py-1 text-xs font-semibold tabular-nums text-wine-900">
           <Clock className="h-3.5 w-3.5 text-marigold-500" aria-hidden="true" />
           {event.timeLabel}
         </span>
       </div>
 
       {event.description ? (
-        <p className="mt-1.5 text-xs italic text-wine-800/85 sm:text-sm">{event.description}</p>
+        <p className="mt-1.5 text-xs italic text-wine-muted sm:text-sm">{event.description}</p>
       ) : null}
 
       {/* Venue & Google Maps Link */}
@@ -125,7 +125,7 @@ function CeremonyCard({ event, cardAccent, timelineDot }: CeremonyCardProps) {
           href={event.googleMapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 font-medium text-sage-600 underline-offset-4 hover:text-wine-700 hover:underline"
+          className="inline-flex min-h-[36px] items-center gap-1.5 font-medium text-sage-600 underline-offset-4 hover:text-wine-700 hover:underline"
         >
           <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>{event.venueName}</span>
@@ -134,7 +134,7 @@ function CeremonyCard({ event, cardAccent, timelineDot }: CeremonyCardProps) {
       </div>
 
       {/* Interactive Dress Code Showcase with Faceless Mannequins */}
-      <div className="mt-3.5 flex flex-col gap-4 rounded-xl bg-ivory-100/85 p-3.5 ring-1 ring-wine-700/10 sm:flex-row sm:items-center">
+      <div className="mt-3.5 flex flex-col gap-4 rounded-xl bg-ivory-100/85 p-3.5 sm:flex-row sm:items-center">
         <div className="flex shrink-0 flex-col items-center">
           <AttireMannequins
             look={event.attireLook}
@@ -144,8 +144,8 @@ function CeremonyCard({ event, cardAccent, timelineDot }: CeremonyCardProps) {
             ladyAccent={selectedLady?.accentHex}
             className="h-28 w-auto sm:h-32"
           />
-          <p className="mt-0.5 text-[10px] font-medium text-wine-700/75">
-            Tap colours below to preview
+          <p className="mt-1 text-xs font-medium text-wine-muted">
+            Tap colours to preview
           </p>
         </div>
 
@@ -155,28 +155,7 @@ function CeremonyCard({ event, cardAccent, timelineDot }: CeremonyCardProps) {
             <span>Dress Code: {event.dressCodeSummary}</span>
           </p>
 
-          {event.gentlemenAttire || event.ladiesAttire ? (
-            <dl className="space-y-1 text-xs leading-relaxed text-wine-800/90">
-              {event.gentlemenAttire ? (
-                <div>
-                  <dt className="inline font-semibold text-wine-900">Gentlemen: </dt>
-                  <dd className="inline">{event.gentlemenAttire}</dd>
-                </div>
-              ) : null}
-              {event.ladiesAttire ? (
-                <div>
-                  <dt className="inline font-semibold text-wine-900">Ladies: </dt>
-                  <dd className="inline">{event.ladiesAttire}</dd>
-                </div>
-              ) : null}
-            </dl>
-          ) : (
-            <p className="text-xs text-wine-800/80">
-              Tap the colour swatches below to preview traditional Indian attire combinations.
-            </p>
-          )}
-
-          {/* Interactive Gentlemen & Ladies Colour Selectors */}
+          {/* Interactive Gents & Ladies Colour Selectors */}
           <div className="space-y-1.5 pt-1">
             <SwatchSelectorRow
               label="Gents"
@@ -225,15 +204,15 @@ export function CelebrationDaySection({
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from('.day-reveal', {
-          y: 26,
-          opacity: 0,
-          duration: 0.75,
-          stagger: 0.12,
+          y: 22,
+          opacity: 0.25,
+          duration: 0.7,
+          stagger: 0.1,
           ease: FLORAL_MOTION.easeOut,
-          clearProps: 'transform',
+          clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: scopeRef.current,
-            start: 'top 78%',
+            start: 'top 92%',
             once: true,
           },
         });

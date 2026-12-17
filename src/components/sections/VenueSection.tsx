@@ -32,15 +32,15 @@ export function VenueSection({ isMotionPaused }: VenueSectionProps) {
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from('.venue-reveal', {
-          y: 24,
-          opacity: 0,
+          y: 22,
+          opacity: 0.25,
           duration: 0.7,
           stagger: 0.1,
           ease: FLORAL_MOTION.easeOut,
-          clearProps: 'transform',
+          clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: scopeRef.current,
-            start: 'top 80%',
+            start: 'top 92%',
             once: true,
           },
         });
@@ -116,20 +116,20 @@ export function VenueSection({ isMotionPaused }: VenueSectionProps) {
                     key={venue.id}
                     className={`venue-reveal rounded-2xl border p-5 transition-colors ${
                       isSelected
-                        ? 'border-wine-700/45 bg-ivory-50 shadow-card'
-                        : 'border-wine-700/15 bg-ivory-50/80 hover:border-wine-700/30'
+                        ? 'border-wine-700/45 bg-ivory-50'
+                        : 'border-wine-700/15 bg-ivory-50/75 hover:border-wine-700/30'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-sage-600 uppercase">
-                        <Sparkles className="h-3 w-3 text-marigold-500" aria-hidden="true" />
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-sage-600 uppercase">
+                        <Sparkles className="h-3.5 w-3.5 text-marigold-500" aria-hidden="true" />
                         {venue.dayLabel}
                       </span>
                       <button
                         type="button"
                         onClick={() => setSelectedVenueId(venue.id)}
                         aria-pressed={isSelected}
-                        className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
+                        className={`inline-flex min-h-[40px] shrink-0 items-center rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                           isSelected
                             ? 'bg-wine-700 text-ivory-50'
                             : 'bg-blush-100 text-wine-800 hover:bg-blush-200'
@@ -183,7 +183,7 @@ export function VenueSection({ isMotionPaused }: VenueSectionProps) {
 
             {/* Embedded Google Map Panel */}
             <div className="venue-reveal lg:col-span-7">
-              <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-wine-700/20 bg-ivory-50 shadow-card">
+              <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-wine-700/20 bg-ivory-50">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-wine-700/10 bg-ivory-100/90 px-4 py-3">
                   <div>
                     <p className="font-display text-lg font-semibold text-wine-950">
