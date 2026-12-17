@@ -240,11 +240,20 @@ export function FloralEntrance({ onOpenComplete }: FloralEntranceProps) {
           {/* Inner Invitation Card (Glides Up Out of Pocket) */}
           <div
             ref={cardSlipRef}
-            className="absolute inset-x-3 top-4 bottom-3 z-10 flex flex-col items-center justify-center rounded-xl border border-marigold-400/50 bg-ivory-50 px-5 py-5 text-center shadow-card sm:inset-x-5 sm:px-8"
+            className="absolute inset-x-3 top-4 bottom-3 z-10 flex flex-col items-center justify-center rounded-xl border border-marigold-400/50 bg-ivory-50 px-5 py-4 text-center shadow-card sm:inset-x-5 sm:px-8"
           >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-2 rounded-lg border border-wine-700/15"
+            />
+            <img
+              src="/assets/florals/ganesh-ji.png"
+              alt=""
+              aria-hidden="true"
+              width={274}
+              height={360}
+              decoding="async"
+              className="mb-1.5 h-11 w-auto object-contain sm:h-14"
             />
             <p className="font-script text-2xl text-wine-700 sm:text-3xl">
               {couple.themeTitle}

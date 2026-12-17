@@ -129,12 +129,27 @@ export function HeroSection({
           />
 
           <div className="relative z-10 flex flex-col items-center text-center">
-            {/* Crest Monogram & Invitation Intro */}
-            <div className="hero-stagger">
-              <VRMonogram className="h-14 w-14 rounded-full shadow-md sm:h-16 sm:w-16" />
+            {/* Auspicious Ganesh Ji Invocation */}
+            <div className="hero-stagger flex flex-col items-center">
+              <img
+                src="/assets/florals/ganesh-ji.png"
+                alt="Auspicious watercolour illustration of Lord Ganesha seated on a lotus"
+                width={274}
+                height={360}
+                decoding="async"
+                className="h-24 w-auto object-contain drop-shadow-sm sm:h-28"
+              />
+              <p className="mt-1.5 text-xs font-semibold tracking-[0.2em] text-marigold-700">
+                ॥ श्री गणेशाय नमः ॥
+              </p>
             </div>
 
-            <p className="hero-stagger mt-4 font-script text-3xl text-wine-700 sm:text-4xl">
+            {/* Crest Monogram & Invitation Intro */}
+            <div className="hero-stagger mt-3">
+              <VRMonogram className="h-12 w-12 rounded-full shadow-md sm:h-14 sm:w-14" />
+            </div>
+
+            <p className="hero-stagger mt-3 font-script text-3xl text-wine-700 sm:text-4xl">
               {couple.themeTitle}
             </p>
 
