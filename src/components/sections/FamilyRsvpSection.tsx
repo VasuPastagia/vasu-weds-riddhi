@@ -16,6 +16,7 @@ import { SectionContainer } from '@/components/layout/SectionContainer';
 import { WEDDING_DATA } from '@/data/wedding';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { FLORAL_MOTION, gsap, useGSAP } from '@/lib/gsap';
+import { getInvitedGuestName } from '@/lib/guestInvite';
 import { submitRsvpToGoogleSheet } from '@/lib/rsvpSheet';
 
 interface FamilyRsvpSectionProps {
@@ -76,10 +77,11 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
   const phoneInputRef = useRef<HTMLInputElement>(null);
 
   const savedInitial = typeof window !== 'undefined' ? loadSavedRsvp() : null;
+  const invitedGuestName = getInvitedGuestName();
 
   const [formState, setFormState] = useState<RsvpFormState>(
     savedInitial ?? {
-      guestName: '',
+      guestName: invitedGuestName ?? '',
       phone: '',
       attendance: 'attending',
       guestCount: 2,
@@ -288,7 +290,10 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
               <span className="font-semibold text-wine-950">{couple.groom.firstName}</span> &amp;{' '}
               <span className="font-semibold text-wine-950">{couple.bride.firstName}</span>{' '}
               cordially invite you to grace their celebrations on{' '}
-              <span className="font-medium text-wine-950">{scheduleMeta.displayDates}</span>.
+              <span className="whitespace-nowrap font-medium text-wine-950">
+                {scheduleMeta.displayDates}
+              </span>
+              .
             </p>
 
             {/* Both Families Honored Side-by-Side */}

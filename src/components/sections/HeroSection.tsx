@@ -9,6 +9,7 @@ import { VRMonogram } from '@/components/ui/VRMonogram';
 import { WEDDING_DATA } from '@/data/wedding';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { FLORAL_MOTION, gsap, useGSAP } from '@/lib/gsap';
+import { getInvitedGuestName } from '@/lib/guestInvite';
 
 const WEDDING_START_MS = new Date('2027-02-15T09:00:00+05:30').getTime();
 
@@ -94,6 +95,7 @@ export function HeroSection({
   }, []);
 
   const { couple, scheduleMeta } = WEDDING_DATA;
+  const guestName = getInvitedGuestName();
   const shouldAnimate = !prefersReducedMotion && !isMotionPaused;
 
   // Staggered hero entrance synchronized with envelope cross-fade (no dead gap)
@@ -244,6 +246,13 @@ export function HeroSection({
               With the Blessings of Our Families
             </p>
 
+            {guestName ? (
+              <p className="hero-stagger mt-3 inline-flex items-center gap-2 rounded-full border border-marigold-400/55 bg-blush-100/80 px-4 py-1.5 text-xs font-semibold text-wine-950 sm:text-sm">
+                <Sparkles className="h-3.5 w-3.5 text-marigold-500" aria-hidden="true" />
+                <span>Sneh Amantran · {guestName}</span>
+              </p>
+            ) : null}
+
             {/* Connected Couple Stage: Characters Directly Above Their Paired Names */}
             <div className="hero-stagger relative mt-5 w-full max-w-2xl">
               {/* Floating Blossom & Sparkle Burst Container */}
@@ -367,7 +376,7 @@ export function HeroSection({
               ) : (
                 <div
                   aria-label="Countdown to 15 February 2027"
-                  className="grid grid-cols-4 gap-2 sm:gap-3"
+                  className="grid w-full max-w-xs grid-cols-4 gap-1.5 sm:max-w-sm sm:gap-3"
                 >
                   {[
                     { label: 'Days', value: countdown.days },
@@ -377,12 +386,12 @@ export function HeroSection({
                   ].map((unit) => (
                     <div
                       key={unit.label}
-                      className="flex min-w-[64px] flex-col items-center rounded-xl border border-wine-700/15 bg-ivory-50/90 px-2.5 py-2 shadow-sm sm:min-w-[76px] sm:px-3"
+                      className="flex min-w-0 flex-col items-center rounded-xl border border-wine-700/15 bg-ivory-50/90 px-1.5 py-2 shadow-sm sm:px-3"
                     >
-                      <span className="font-display text-xl font-semibold tabular-nums text-wine-950 sm:text-2xl">
+                      <span className="font-display text-lg font-semibold tabular-nums text-wine-950 sm:text-2xl">
                         {String(unit.value).padStart(2, '0')}
                       </span>
-                      <span className="text-xs font-semibold tracking-wider text-sage-600 uppercase">
+                      <span className="text-[11px] font-semibold tracking-wider text-sage-600 uppercase sm:text-xs">
                         {unit.label}
                       </span>
                     </div>

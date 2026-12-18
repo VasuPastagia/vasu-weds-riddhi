@@ -23,13 +23,13 @@ export function TopBar({
 
   return (
     <header className="sticky top-0 z-40 border-b border-wine-700/10 bg-ivory-100/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2 sm:gap-3 sm:px-6 sm:py-2.5 lg:px-8">
         <a
           href="#hero"
-          className="inline-flex min-h-[44px] items-center gap-2.5 rounded-full pr-2 text-wine-950 transition-colors hover:text-wine-700"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full pr-1 text-wine-950 transition-colors hover:text-wine-700 sm:gap-2.5 sm:pr-2"
         >
-          <VRMonogram className="h-9 w-9 shrink-0 rounded-full shadow-sm" showSealRing={false} />
-          <span className="font-display text-base font-semibold tracking-wide sm:text-lg">
+          <VRMonogram className="h-8 w-8 shrink-0 rounded-full shadow-sm sm:h-9 sm:w-9" showSealRing={false} />
+          <span className="whitespace-nowrap font-display text-base font-semibold tracking-wide sm:text-lg">
             {couple.groom.firstName} <span className="text-wine-700">&amp;</span>{' '}
             {couple.bride.firstName}
           </span>

@@ -138,7 +138,7 @@ export function WeddingFinaleSection({
     >
       <div
         ref={scopeRef}
-        className={`floral-card jharokha-arch relative overflow-hidden border border-wine-700/20 px-4 pt-8 pb-8 shadow-floating sm:px-10 sm:pt-12 sm:pb-10 ${
+        className={`floral-card jharokha-arch relative overflow-hidden border border-wine-700/20 px-5 pt-14 pb-8 shadow-floating sm:px-10 sm:pt-16 sm:pb-10 ${
           !shouldAnimate ? 'motion-paused' : ''
         }`}
       >

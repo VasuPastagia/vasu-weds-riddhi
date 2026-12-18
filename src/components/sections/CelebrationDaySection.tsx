@@ -7,14 +7,11 @@ import {
   Shirt,
   Sparkles,
 } from 'lucide-react';
-import { RiddhiCharacter } from '@/components/characters/RiddhiCharacter';
-import { VasuCharacter } from '@/components/characters/VasuCharacter';
 import { BotanicalCorner } from '@/components/florals/BotanicalCorner';
 import { SectionContainer } from '@/components/layout/SectionContainer';
 import { AttireMannequins } from '@/components/ui/AttireMannequins';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { FLORAL_MOTION, gsap, useGSAP } from '@/lib/gsap';
-import type { CharacterAnimationState } from '@/types/character';
 import type { CeremonyEvent } from '@/types/wedding';
 
 interface CelebrationDaySectionProps {
@@ -23,7 +20,6 @@ interface CelebrationDaySectionProps {
   dateDisplay: string;
   dayOfWeek: string;
   city: string;
-  characterState: Extract<CharacterAnimationState, 'walkingTogether' | 'dancing'>;
   events: readonly CeremonyEvent[];
   theme: 'garden' | 'festive';
   isMotionPaused: boolean;
@@ -32,23 +28,15 @@ interface CelebrationDaySectionProps {
 const THEME_STYLES = {
   garden: {
     badgeBg: 'bg-sage-100 text-sage-600',
-    auraGradient:
-      'bg-[radial-gradient(ellipse_at_center,rgba(200,182,226,0.36)_0%,rgba(246,214,222,0.28)_48%,rgba(255,253,249,0)_100%)]',
     accentBorder: 'border-sage-400/30',
     cardAccent: 'border-sage-300/45 bg-ivory-50/95',
-    highlightBadge: 'bg-sage-100/95 text-sage-700 border-sage-400/30',
     subtitle: 'Day One · 15 February 2027',
-    caption: 'Walking into Day 1 together',
   },
   festive: {
     badgeBg: 'bg-blush-100 text-wine-800',
-    auraGradient:
-      'bg-[radial-gradient(ellipse_at_center,rgba(247,197,168,0.44)_0%,rgba(252,227,166,0.28)_48%,rgba(255,253,249,0)_100%)]',
     accentBorder: 'border-wine-700/20',
     cardAccent: 'border-blush-300/50 bg-ivory-50/95',
-    highlightBadge: 'bg-blush-100/95 text-wine-800 border-blush-300/50',
     subtitle: 'Day Two · 16 February 2027',
-    caption: 'Dancing through Day 2 celebrations',
   },
 } as const;
 
@@ -57,7 +45,6 @@ interface CeremonyCardProps {
   index: number;
   totalCount: number;
   cardAccent: string;
-  highlightBadge: string;
 }
 
 function CeremonyCard({
@@ -65,7 +52,6 @@ function CeremonyCard({
   index,
   totalCount,
   cardAccent,
-  highlightBadge,
 }: CeremonyCardProps) {
   const [isActiveMoment, setIsActiveMoment] = useState(false);
   const defaultGent = event.gentlemanOptions[event.defaultGentlemanIndex ?? 0] ?? event.gentlemanOptions[0];
@@ -99,7 +85,7 @@ function CeremonyCard({
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-ivory-50/95 via-ivory-50/35 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-ivory-50/95 via-ivory-50/35 to-transparent"
         />
 
         {/* Ceremony-specific interactive micro-moment overlay */}
@@ -121,16 +107,6 @@ function CeremonyCard({
           ) : (
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_68%,rgba(244,169,34,0.26),transparent_55%)]" />
           )}
-        </div>
-
-        {/* Subtle Feature Tag */}
-        <div className="absolute top-3 left-3">
-          <span
-            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold shadow-sm backdrop-blur-[2px] ${highlightBadge}`}
-          >
-            <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
-            <span>{event.highlightTag}</span>
-          </span>
         </div>
       </div>
 
@@ -169,14 +145,14 @@ function CeremonyCard({
         </div>
 
         {/* Clean Dress Code Showcase: Character Preview + Value */}
-        <div className="flex items-center gap-4 rounded-xl border border-wine-700/10 bg-ivory-100/90 p-3.5">
+        <div className="flex items-center gap-3 rounded-xl border border-wine-700/10 bg-ivory-100/90 p-3 sm:gap-4 sm:p-3.5">
           <AttireMannequins
             look={event.attireLook}
             gentlemanColor={defaultGent?.hex ?? '#F4A922'}
             gentlemanAccent={defaultGent?.accentHex}
             ladyColor={defaultLady?.hex ?? '#F6D6DE'}
             ladyAccent={defaultLady?.accentHex}
-            className="h-24 w-auto shrink-0 sm:h-28"
+            className="h-20 w-auto shrink-0 sm:h-28"
           />
 
           <div className="min-w-0 flex-1 text-left">
@@ -205,7 +181,6 @@ export function CelebrationDaySection({
   dateDisplay,
   dayOfWeek,
   city,
-  characterState,
   events,
   theme,
   isMotionPaused,
@@ -259,77 +234,36 @@ export function CelebrationDaySection({
 
         <BotanicalCorner
           position={dayNumber === 1 ? 'top-left' : 'top-right'}
-          className={`pointer-events-none absolute top-0 h-28 w-28 opacity-75 sm:h-36 sm:w-36 ${
+          className={`pointer-events-none absolute top-0 h-20 w-20 opacity-75 sm:h-32 sm:w-32 ${
             dayNumber === 1 ? 'left-0' : 'right-0'
           }`}
         />
 
-        {/* Day Header + Couple Pose Banner */}
-        <div className="relative z-10 grid grid-cols-1 items-center gap-5 lg:grid-cols-12 lg:gap-8">
-          <div
-            className={`day-reveal text-center lg:col-span-7 lg:text-left ${
-              dayNumber === 2 ? 'lg:order-2' : ''
-            }`}
+        {/* Centered Day Header */}
+        <div className="day-reveal relative z-10 flex flex-col items-center text-center">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold tracking-wider uppercase ${styles.badgeBg}`}
           >
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold tracking-wider uppercase ${styles.badgeBg}`}
-            >
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              {styles.subtitle}
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            {styles.subtitle}
+          </span>
+
+          <h2 className="mt-3 font-display text-2xl font-semibold text-wine-950 sm:text-4xl">
+            Day {dayNumber} · {dateDisplay}
+          </h2>
+
+          <div className="mt-2.5 flex flex-wrap items-center justify-center gap-3 text-xs font-medium text-wine-800/85 sm:text-sm">
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarHeart className="h-4 w-4 text-wine-700" aria-hidden="true" />
+              {dayOfWeek}
             </span>
-
-            <h2 className="mt-3 font-display text-3xl font-semibold text-wine-950 sm:text-4xl">
-              Day {dayNumber} · {dateDisplay}
-            </h2>
-
-            <div className="mt-2.5 flex flex-wrap items-center justify-center gap-3 text-xs font-medium text-wine-800/85 sm:text-sm lg:justify-start">
-              <span className="inline-flex items-center gap-1.5">
-                <CalendarHeart className="h-4 w-4 text-wine-700" aria-hidden="true" />
-                {dayOfWeek}
-              </span>
-              <span aria-hidden="true" className="text-marigold-500">
-                •
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-sage-600">
-                <MapPin className="h-4 w-4" aria-hidden="true" />
-                {city}
-              </span>
-            </div>
-          </div>
-
-          {/* Couple Pose Column */}
-          <div
-            className={`day-reveal relative flex flex-col items-center lg:col-span-5 ${
-              dayNumber === 2 ? 'lg:order-1' : ''
-            }`}
-          >
-            <div
-              aria-hidden="true"
-              className={`pointer-events-none absolute inset-4 rounded-full blur-2xl ${styles.auraGradient}`}
-            />
-
-            <div className="relative flex items-end justify-center pt-1">
-              <div className="flex h-[175px] items-end justify-center sm:h-[215px]">
-                <VasuCharacter
-                  state={characterState}
-                  paused={isMotionPaused}
-                  className="h-[175px] sm:h-[215px]"
-                />
-              </div>
-              <div className="-ml-4 flex h-[175px] items-end justify-center sm:-ml-2 sm:h-[215px]">
-                <RiddhiCharacter
-                  state={characterState}
-                  paused={isMotionPaused}
-                  className="h-[155px] sm:h-[190px]"
-                />
-              </div>
-            </div>
-
-            <div
-              aria-hidden="true"
-              className="mx-auto -mt-0.5 h-px w-4/5 bg-gradient-to-r from-transparent via-sage-400/55 to-transparent"
-            />
-            <p className="mt-2 text-center font-script text-2xl text-wine-700">{styles.caption}</p>
+            <span aria-hidden="true" className="text-marigold-500">
+              •
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-sage-600">
+              <MapPin className="h-4 w-4" aria-hidden="true" />
+              {city}
+            </span>
           </div>
         </div>
 
@@ -350,7 +284,6 @@ export function CelebrationDaySection({
                 index={index}
                 totalCount={events.length}
                 cardAccent={styles.cardAccent}
-                highlightBadge={styles.highlightBadge}
               />
             ))}
           </ol>

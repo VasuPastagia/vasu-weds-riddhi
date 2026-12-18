@@ -63,7 +63,7 @@ export function StoryProgressTracker({ visible }: StoryProgressTrackerProps) {
   return (
     <nav
       aria-label="Invitation chapters"
-      className="fixed bottom-3 left-1/2 z-40 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 rounded-full border border-wine-700/15 bg-ivory-50/92 px-2.5 py-1.5 shadow-card backdrop-blur-md"
+      className="fixed bottom-3 left-1/2 z-40 w-[calc(100%-1rem)] max-w-md -translate-x-1/2 rounded-full border border-wine-700/15 bg-ivory-50/95 px-2 py-1.5 shadow-card backdrop-blur-md sm:w-[calc(100%-1.5rem)] sm:px-3"
     >
       {/* Thin botanical progress track */}
       <div
@@ -76,15 +76,15 @@ export function StoryProgressTracker({ visible }: StoryProgressTrackerProps) {
         />
       </div>
 
-      <ul className="flex items-center justify-between gap-0.5">
+      <ul className="grid grid-cols-6 items-center gap-0.5 text-center">
         {STORY_CHAPTERS.map((ch) => {
           const isActive = activeId === ch.id;
           return (
-            <li key={ch.id}>
+            <li key={ch.id} className="min-w-0">
               <button
                 type="button"
                 onClick={() => handleJump(ch.id)}
-                className={`min-h-[30px] rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-[30px] w-full items-center justify-center whitespace-nowrap rounded-full px-1 py-1 text-[11px] font-semibold transition-colors sm:px-2 sm:text-xs ${
                   isActive
                     ? 'bg-wine-700 text-ivory-50 shadow-sm'
                     : 'text-wine-800 hover:bg-blush-100/70'

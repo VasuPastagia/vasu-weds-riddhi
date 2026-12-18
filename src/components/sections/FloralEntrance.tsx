@@ -7,6 +7,7 @@ import { VRMonogram } from '@/components/ui/VRMonogram';
 import { WEDDING_DATA } from '@/data/wedding';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { FLORAL_MOTION, gsap, useGSAP } from '@/lib/gsap';
+import { getInvitedGuestName } from '@/lib/guestInvite';
 
 interface FloralEntranceProps {
   onRevealStart?: () => void;
@@ -34,6 +35,7 @@ export function FloralEntrance({ onRevealStart, onOpenComplete }: FloralEntrance
   const openButtonRef = useRef<HTMLButtonElement>(null);
 
   const { couple, scheduleMeta } = WEDDING_DATA;
+  const guestName = getInvitedGuestName();
 
   useEffect(() => {
     openButtonRef.current?.focus();
@@ -199,9 +201,8 @@ export function FloralEntrance({ onRevealStart, onOpenComplete }: FloralEntrance
       role="dialog"
       aria-modal="true"
       aria-labelledby="entrance-heading"
-      className={`fixed inset-0 z-50 flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-ivory-100 px-4 pt-28 pb-8 sm:pt-32 ${
-        effectivePaused ? 'motion-paused' : ''
-      }`}
+      className={`fixed inset-0 z-50 flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-ivory-100 px-4 pt-28 pb-8 sm:pt-32 ${effectivePaused ? 'motion-paused' : ''
+        }`}
     >
       {/* Top Marigold & Mango-Leaf Toran */}
       <div
@@ -350,12 +351,25 @@ export function FloralEntrance({ onRevealStart, onOpenComplete }: FloralEntrance
 
             {/* Recipient Callout on Front Pocket */}
             <div className="absolute inset-x-0 bottom-5 px-6 text-center sm:bottom-6">
-              <p className="font-script text-2xl text-wine-800 sm:text-3xl">
-                {couple.themeTitle}
-              </p>
-              <p className="mt-0.5 text-xs font-semibold tracking-[0.2em] text-sage-600 uppercase">
-                {couple.groom.firstName} &amp; {couple.bride.firstName} · {scheduleMeta.city}
-              </p>
+              {guestName ? (
+                <>
+                  <p className="text-[11px] font-semibold tracking-[0.2em] text-sage-600 uppercase">
+                    Sneh Amantran
+                  </p>
+                  <p className="mt-0.5 font-display text-xl font-semibold text-wine-950 sm:text-2xl">
+                    {guestName}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="font-script text-2xl text-wine-800 sm:text-3xl">
+                    {couple.themeTitle}
+                  </p>
+                  <p className="mt-0.5 text-xs font-semibold tracking-[0.2em] text-sage-600 uppercase">
+                    {couple.groom.firstName} &amp; {couple.bride.firstName} · {scheduleMeta.city}
+                  </p>
+                </>
+              )}
             </div>
           </div>
 

@@ -113,7 +113,6 @@ export function App() {
           dateDisplay="15 February 2027"
           dayOfWeek="Monday"
           city={scheduleMeta.fullLocation}
-          characterState="walkingTogether"
           events={dayOneEvents}
           theme="garden"
           isMotionPaused={isMotionPaused}
@@ -125,7 +124,6 @@ export function App() {
           dateDisplay="16 February 2027"
           dayOfWeek="Tuesday"
           city={scheduleMeta.fullLocation}
-          characterState="dancing"
           events={dayTwoEvents}
           theme="festive"
           isMotionPaused={isMotionPaused}
