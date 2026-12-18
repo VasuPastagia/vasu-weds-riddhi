@@ -1,5 +1,5 @@
-import { useRef, useState, type RefObject } from 'react';
-import { CalendarHeart, Flower2, Hand, MapPin, Sparkles } from 'lucide-react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
+import { CalendarHeart, CalendarPlus, Flower2, Hand, MapPin, Sparkles } from 'lucide-react';
 import { RiddhiCharacter } from '@/components/characters/RiddhiCharacter';
 import { VasuCharacter } from '@/components/characters/VasuCharacter';
 import { BotanicalCorner } from '@/components/florals/BotanicalCorner';
@@ -10,10 +10,61 @@ import { WEDDING_DATA } from '@/data/wedding';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { FLORAL_MOTION, gsap, useGSAP } from '@/lib/gsap';
 
+const WEDDING_START_MS = new Date('2027-02-15T09:00:00+05:30').getTime();
+
+const HERO_PETALS = [
+  { id: 1, left: '14%', color: '#F4A922', size: 15 },
+  { id: 2, left: '22%', color: '#F6D6DE', size: 13 },
+  { id: 3, left: '31%', color: '#F9CB64', size: 16 },
+  { id: 4, left: '40%', color: '#EEB8C6', size: 14 },
+  { id: 5, left: '48%', color: '#F4A922', size: 16 },
+  { id: 6, left: '56%', color: '#F7C5A8', size: 14 },
+  { id: 7, left: '64%', color: '#F6D6DE', size: 15 },
+  { id: 8, left: '73%', color: '#F4A922', size: 14 },
+  { id: 9, left: '82%', color: '#EEB8C6', size: 16 },
+  { id: 10, left: '27%', color: '#DF3B2E', size: 12 },
+  { id: 11, left: '69%', color: '#F9CB64', size: 13 },
+  { id: 12, left: '51%', color: '#F6D6DE', size: 15 },
+] as const;
+
+interface CountdownParts {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+  isLive: boolean;
+}
+
+function getCountdownParts(): CountdownParts {
+  const diff = WEDDING_START_MS - Date.now();
+  if (diff <= 0) {
+    return { days: 0, hours: 0, minutes: 0, seconds: 0, isLive: true };
+  }
+  const totalSeconds = Math.floor(diff / 1000);
+  return {
+    days: Math.floor(totalSeconds / 86400),
+    hours: Math.floor((totalSeconds % 86400) / 3600),
+    minutes: Math.floor((totalSeconds % 3600) / 60),
+    seconds: totalSeconds % 60,
+    isLive: false,
+  };
+}
+
+const GOOGLE_CALENDAR_URL =
+  'https://calendar.google.com/calendar/render?' +
+  new URLSearchParams({
+    action: 'TEMPLATE',
+    text: 'Vasu Weds Riddhi — Wedding Celebrations',
+    dates: '20270215/20270217',
+    location: 'Surat, Gujarat, India',
+    details:
+      'Join us to celebrate the wedding of Vasu Pastagia & Riddhi Rana on 15–16 February 2027 in Surat, Gujarat. #VasuWedsRiddhi',
+  }).toString();
+
 interface HeroSectionProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
   isMotionPaused: boolean;
-  isEntranceOpen: boolean;
+  isHeroRevealed: boolean;
 }
 
 /**
@@ -24,38 +75,47 @@ interface HeroSectionProps {
 export function HeroSection({
   headingRef,
   isMotionPaused,
-  isEntranceOpen,
+  isHeroRevealed,
 }: HeroSectionProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const [waveTrigger, setWaveTrigger] = useState(0);
   const [hasWavedBack, setHasWavedBack] = useState(false);
+  const [countdown, setCountdown] = useState<CountdownParts>(() => getCountdownParts());
 
   const heroScopeRef = useRef<HTMLDivElement>(null);
   const burstRef = useRef<HTMLDivElement>(null);
+  const petalLayerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setCountdown(getCountdownParts());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const { couple, scheduleMeta } = WEDDING_DATA;
   const shouldAnimate = !prefersReducedMotion && !isMotionPaused;
 
-  // Staggered hero entrance after envelope opens
+  // Staggered hero entrance synchronized with envelope cross-fade (no dead gap)
   useGSAP(
     () => {
-      if (isEntranceOpen || !shouldAnimate) return;
+      if (!isHeroRevealed || !shouldAnimate) return;
 
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from('.hero-stagger', {
-          y: 22,
+          y: 18,
           opacity: 0,
-          duration: 0.75,
-          stagger: 0.1,
+          duration: 0.6,
+          stagger: 0.07,
           ease: FLORAL_MOTION.easeOut,
-          clearProps: 'transform',
+          clearProps: 'transform,opacity',
         });
       });
 
       return () => mm.revert();
     },
-    { scope: heroScopeRef, dependencies: [isEntranceOpen, shouldAnimate] },
+    { scope: heroScopeRef, dependencies: [isHeroRevealed, shouldAnimate] },
   );
 
   // Heart & sparkle burst animation when guest clicks "Wave Back"
@@ -86,6 +146,33 @@ export function HeroSection({
       );
     },
     { scope: heroScopeRef, dependencies: [waveTrigger, shouldAnimate] },
+  );
+
+  // Continuous ambient flower petal shower over Vasu & Riddhi (no click required)
+  useGSAP(
+    () => {
+      if (!shouldAnimate || !petalLayerRef.current) return;
+
+      const petals = petalLayerRef.current.querySelectorAll('.hero-petal-item');
+      petals.forEach((petal, idx) => {
+        gsap.fromTo(
+          petal,
+          { y: -24, x: 0, opacity: 0, scale: 0.75, rotation: 0 },
+          {
+            y: 250,
+            x: idx % 2 === 0 ? 18 : -18,
+            opacity: 0.9,
+            scale: 1,
+            rotation: idx % 2 === 0 ? 220 : -220,
+            duration: 3.4 + (idx % 4) * 0.55,
+            delay: idx * 0.35,
+            repeat: -1,
+            ease: 'none',
+          },
+        );
+      });
+    },
+    { scope: heroScopeRef, dependencies: [shouldAnimate] },
   );
 
   const handleWaveBack = () => {
@@ -170,6 +257,26 @@ export function HeroSection({
                 <Flower2 className="wave-burst-item h-4 w-4 text-wine-600 opacity-0" />
               </div>
 
+              {/* Floating Petal Shower Layer */}
+              <div
+                ref={petalLayerRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 z-20 h-60 overflow-hidden"
+              >
+                {HERO_PETALS.map((petal) => (
+                  <span
+                    key={petal.id}
+                    className="hero-petal-item absolute top-0 block rounded-tl-full rounded-br-full opacity-0"
+                    style={{
+                      left: petal.left,
+                      width: petal.size,
+                      height: petal.size * 0.72,
+                      backgroundColor: petal.color,
+                    }}
+                  />
+                ))}
+              </div>
+
               {/* Paired Character Silhouettes Grounded on One Baseline */}
               <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-0 sm:gap-3">
                 <div className="flex h-[210px] items-end justify-center sm:h-[320px]">
@@ -232,7 +339,7 @@ export function HeroSection({
                 </p>
               </div>
 
-              {/* Interactive Wave-Back Action */}
+              {/* Interactive Couple Action: Wave Back */}
               <div className="mt-6 flex flex-col items-center gap-2">
                 <button
                   type="button"
@@ -242,12 +349,56 @@ export function HeroSection({
                   <Hand className="h-4 w-4 text-marigold-300" aria-hidden="true" />
                   <span>Wave Back to Vasu &amp; Riddhi</span>
                 </button>
+
                 <p aria-live="polite" className="min-h-[1rem] text-xs font-medium text-sage-600">
                   {hasWavedBack
                     ? 'Vasu & Riddhi are delighted to welcome you!'
                     : 'Say hello to the bride and groom'}
                 </p>
               </div>
+            </div>
+
+            {/* Live Wedding Countdown + Save the Date */}
+            <div className="hero-stagger mt-5 flex flex-col items-center gap-3">
+              {countdown.isLive ? (
+                <p className="rounded-full bg-marigold-100 px-4 py-1.5 text-xs font-semibold tracking-wider text-wine-900 uppercase">
+                  Celebrations Have Begun!
+                </p>
+              ) : (
+                <div
+                  aria-label="Countdown to 15 February 2027"
+                  className="grid grid-cols-4 gap-2 sm:gap-3"
+                >
+                  {[
+                    { label: 'Days', value: countdown.days },
+                    { label: 'Hours', value: countdown.hours },
+                    { label: 'Mins', value: countdown.minutes },
+                    { label: 'Secs', value: countdown.seconds },
+                  ].map((unit) => (
+                    <div
+                      key={unit.label}
+                      className="flex min-w-[64px] flex-col items-center rounded-xl border border-wine-700/15 bg-ivory-50/90 px-2.5 py-2 shadow-sm sm:min-w-[76px] sm:px-3"
+                    >
+                      <span className="font-display text-xl font-semibold tabular-nums text-wine-950 sm:text-2xl">
+                        {String(unit.value).padStart(2, '0')}
+                      </span>
+                      <span className="text-xs font-semibold tracking-wider text-sage-600 uppercase">
+                        {unit.label}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <a
+                href={GOOGLE_CALENDAR_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-sage-400/50 bg-ivory-50 px-4 py-1.5 text-xs font-semibold text-wine-900 transition-colors hover:bg-sage-100/70"
+              >
+                <CalendarPlus className="h-3.5 w-3.5 text-sage-600" aria-hidden="true" />
+                <span>Save the Date</span>
+              </a>
             </div>
 
             {/* Wedding Dates, Location & Hashtag Pills */}

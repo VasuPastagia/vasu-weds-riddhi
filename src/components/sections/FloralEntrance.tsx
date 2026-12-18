@@ -9,16 +9,17 @@ import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { FLORAL_MOTION, gsap, useGSAP } from '@/lib/gsap';
 
 interface FloralEntranceProps {
+  onRevealStart?: () => void;
   onOpenComplete: () => void;
 }
 
 /**
  * Section 1: Animated Floral Envelope Entrance.
  * Renders a sealed royal-garden wedding envelope with a V & R wax seal.
- * When opened, the seal releases, the 3D top flap folds back to reveal a
- * botanical lining, and the invitation card glides up into the main site.
+ * When opened, the seal releases, the 3D top flap folds back, the invitation
+ * card glides up concisely, and the view cross-fades seamlessly into the Hero.
  */
-export function FloralEntrance({ onOpenComplete }: FloralEntranceProps) {
+export function FloralEntrance({ onRevealStart, onOpenComplete }: FloralEntranceProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const [isOpening, setIsOpening] = useState(false);
   const [isMotionPaused, setIsMotionPaused] = useState(false);
@@ -82,6 +83,7 @@ export function FloralEntrance({ onOpenComplete }: FloralEntranceProps) {
         setIsOpening(true);
 
         if (prefersReducedMotion || isMotionPaused) {
+          onRevealStart?.();
           gsap.to(rootRef.current, {
             opacity: 0,
             duration: 0.18,
@@ -116,7 +118,7 @@ export function FloralEntrance({ onOpenComplete }: FloralEntranceProps) {
             flapRef.current,
             {
               rotationX: 176,
-              duration: 0.75,
+              duration: 0.72,
               ease: 'power2.inOut',
             },
             '-=0.12',
@@ -127,9 +129,9 @@ export function FloralEntrance({ onOpenComplete }: FloralEntranceProps) {
           .to(
             cardSlipRef.current,
             {
-              yPercent: -44,
+              yPercent: -42,
               scale: 1.04,
-              duration: 0.72,
+              duration: 0.68,
               ease: 'power3.out',
             },
             '-=0.18',
@@ -137,13 +139,14 @@ export function FloralEntrance({ onOpenComplete }: FloralEntranceProps) {
           .to(
             envelopeWrapperRef.current,
             {
-              y: 36,
-              duration: 0.72,
+              y: 34,
+              duration: 0.68,
               ease: 'power3.out',
             },
             '<',
           )
-          // 4. Gently lift toran & dissolve cleanly into the main invitation
+          // 4. Zoom the invitation card forward into the main page while the envelope recedes
+          .call(() => onRevealStart?.(), undefined, '-=0.18')
           .to(
             toranRef.current,
             {
@@ -152,19 +155,29 @@ export function FloralEntrance({ onOpenComplete }: FloralEntranceProps) {
               duration: 0.4,
               ease: 'power2.in',
             },
-            '-=0.25',
+            '<',
+          )
+          .to(
+            cardSlipRef.current,
+            {
+              yPercent: -52,
+              scale: 1.18,
+              duration: 0.45,
+              ease: 'power2.inOut',
+            },
+            '<',
           )
           .to(
             rootRef.current,
             {
               opacity: 0,
-              duration: 0.35,
+              duration: 0.42,
               ease: 'power2.inOut',
             },
-            '-=0.15',
+            '<0.08',
           );
       })(),
-    [contextSafe, isMotionPaused, isOpening, onOpenComplete, prefersReducedMotion],
+    [contextSafe, isMotionPaused, isOpening, onOpenComplete, onRevealStart, prefersReducedMotion],
   );
 
   useEffect(() => {

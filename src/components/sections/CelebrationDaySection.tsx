@@ -1,8 +1,6 @@
 import { useRef, useState } from 'react';
 import {
   CalendarHeart,
-  ChevronLeft,
-  ChevronRight,
   Clock,
   ExternalLink,
   MapPin,
@@ -69,20 +67,26 @@ function CeremonyCard({
   cardAccent,
   highlightBadge,
 }: CeremonyCardProps) {
+  const [isActiveMoment, setIsActiveMoment] = useState(false);
   const defaultGent = event.gentlemanOptions[event.defaultGentlemanIndex ?? 0] ?? event.gentlemanOptions[0];
   const defaultLady = event.ladyOptions[event.defaultLadyIndex ?? 0] ?? event.ladyOptions[0];
 
   const cardWidthClass =
-    totalCount === 1
-      ? 'w-full max-w-[420px] mx-auto'
-      : 'w-[84vw] max-w-[390px] shrink-0 snap-center sm:w-[400px] lg:w-[420px]';
+    totalCount === 1 ? 'w-full max-w-[420px] mx-auto' : 'w-full';
+
+  const isPetalCeremony =
+    event.id === 'phoolon-ki-haldi' || event.id === 'vargodo-varmala-hast-melap';
+  const isSangeet = event.id === 'mocktail-reception-sangeet';
 
   return (
     <li
       data-card-index={index}
-      className={`day-reveal flex flex-col overflow-hidden rounded-2xl border shadow-soft ${cardAccent} ${cardWidthClass}`}
+      onMouseEnter={() => setIsActiveMoment(true)}
+      onMouseLeave={() => setIsActiveMoment(false)}
+      onClick={() => setIsActiveMoment((prev) => !prev)}
+      className={`day-reveal group flex flex-col overflow-hidden rounded-2xl border shadow-soft transition-shadow hover:shadow-card ${cardAccent} ${cardWidthClass}`}
     >
-      {/* Unique Ceremony Watercolour Illustration */}
+      {/* Unique Ceremony Watercolour Illustration + Interactive Micro-Moment */}
       <div className="relative overflow-hidden bg-ivory-100">
         <img
           src={event.illustrationSrc}
@@ -91,12 +95,33 @@ function CeremonyCard({
           height={600}
           loading="lazy"
           decoding="async"
-          className="aspect-[16/10] w-full object-cover object-[50%_35%]"
+          className="aspect-[16/10] w-full object-cover object-[50%_35%] transition-transform duration-500 group-hover:scale-[1.03]"
         />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-ivory-50/95 via-ivory-50/35 to-transparent"
         />
+
+        {/* Ceremony-specific interactive micro-moment overlay */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
+            isActiveMoment ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          {isPetalCeremony ? (
+            <>
+              <span className="animate-bounce absolute top-6 left-[18%] h-3 w-4 rounded-tl-full rounded-br-full bg-marigold-400/85" />
+              <span className="animate-pulse absolute top-10 left-[44%] h-2.5 w-3.5 rounded-tl-full rounded-br-full bg-blush-300/90" />
+              <span className="animate-bounce absolute top-7 right-[22%] h-3 w-4 rounded-tl-full rounded-br-full bg-marigold-500/80" />
+              <span className="animate-pulse absolute bottom-10 left-[30%] h-2.5 w-3.5 rounded-tl-full rounded-br-full bg-rose-400/80" />
+            </>
+          ) : isSangeet ? (
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgba(249,203,100,0.28),transparent_42%),radial-gradient(circle_at_72%_30%,rgba(246,214,222,0.28),transparent_42%)]" />
+          ) : (
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_68%,rgba(244,169,34,0.26),transparent_55%)]" />
+          )}
+        </div>
 
         {/* Subtle Feature Tag */}
         <div className="absolute top-3 left-3">
@@ -187,8 +212,6 @@ export function CelebrationDaySection({
 }: CelebrationDaySectionProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const scopeRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLOListElement>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
 
   const styles = THEME_STYLES[theme];
   const shouldAnimate = !prefersReducedMotion && !isMotionPaused;
@@ -219,43 +242,6 @@ export function CelebrationDaySection({
     },
     { scope: scopeRef, dependencies: [shouldAnimate] },
   );
-
-  const scrollToCard = (targetIdx: number) => {
-    const track = trackRef.current;
-    if (!track) return;
-    const bounded = Math.max(0, Math.min(events.length - 1, targetIdx));
-    const cardEl = track.querySelector<HTMLElement>(`[data-card-index="${bounded}"]`);
-    if (cardEl) {
-      cardEl.scrollIntoView({
-        behavior: prefersReducedMotion ? 'auto' : 'smooth',
-        block: 'nearest',
-        inline: 'center',
-      });
-      setActiveIndex(bounded);
-    }
-  };
-
-  const handleTrackScroll = () => {
-    const track = trackRef.current;
-    if (!track || !hasMultiple) return;
-    const center = track.scrollLeft + track.clientWidth / 2;
-    let closestIdx = 0;
-    let closestDist = Number.POSITIVE_INFINITY;
-
-    const cards = track.querySelectorAll<HTMLElement>('[data-card-index]');
-    cards.forEach((card, idx) => {
-      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
-      const dist = Math.abs(center - cardCenter);
-      if (dist < closestDist) {
-        closestDist = dist;
-        closestIdx = idx;
-      }
-    });
-
-    if (closestIdx !== activeIndex) {
-      setActiveIndex(closestIdx);
-    }
-  };
 
   return (
     <SectionContainer
@@ -309,29 +295,6 @@ export function CelebrationDaySection({
                 {city}
               </span>
             </div>
-
-            {/* Horizontal Function Jump Pills & Scroll Controls */}
-            {hasMultiple ? (
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
-                {events.map((ev, idx) => {
-                  const isCurrent = idx === activeIndex;
-                  return (
-                    <button
-                      key={ev.id}
-                      type="button"
-                      onClick={() => scrollToCard(idx)}
-                      className={`min-h-[36px] rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                        isCurrent
-                          ? 'bg-wine-700 text-ivory-50 shadow-sm'
-                          : 'border border-wine-700/20 bg-ivory-50 text-wine-900 hover:bg-blush-50'
-                      }`}
-                    >
-                      {idx + 1}. {ev.name.split('(')[0].trim()}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : null}
           </div>
 
           {/* Couple Pose Column */}
@@ -370,45 +333,15 @@ export function CelebrationDaySection({
           </div>
         </div>
 
-        {/* Horizontal Scrolling Function Cards Track */}
+        {/* Vertical Function Cards Layout */}
         <div className="relative z-10 mt-6">
-          {hasMultiple ? (
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-wine-muted">
-                Swipe or scroll horizontally to explore all {events.length} celebrations
-              </p>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => scrollToCard(activeIndex - 1)}
-                  disabled={activeIndex === 0}
-                  aria-label="Previous function"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-wine-700/20 bg-ivory-50 text-wine-900 shadow-sm transition-colors hover:bg-blush-50 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollToCard(activeIndex + 1)}
-                  disabled={activeIndex === events.length - 1}
-                  aria-label="Next function"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-wine-700/20 bg-ivory-50 text-wine-900 shadow-sm transition-colors hover:bg-blush-50 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          ) : null}
-
           <ol
-            ref={trackRef}
-            onScroll={handleTrackScroll}
             aria-label={`Day ${dayNumber} Wedding Functions`}
-            className={`flex gap-4 pb-3 ${
+            className={
               hasMultiple
-                ? 'snap-x snap-mandatory overflow-x-auto scroll-smooth px-1'
-                : 'justify-center'
-            }`}
+                ? 'grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3'
+                : 'flex justify-center'
+            }
           >
             {events.map((event, index) => (
               <CeremonyCard

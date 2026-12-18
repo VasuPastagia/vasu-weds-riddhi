@@ -1,0 +1,101 @@
+import { useEffect, useState } from 'react';
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+
+const STORY_CHAPTERS = [
+  { id: 'hero', label: 'Welcome' },
+  { id: 'day-one', label: 'Day 1' },
+  { id: 'day-two', label: 'Day 2' },
+  { id: 'venue', label: 'Venues' },
+  { id: 'family-rsvp', label: 'RSVP' },
+  { id: 'finale', label: 'Mandap' },
+] as const;
+
+interface StoryProgressTrackerProps {
+  visible: boolean;
+}
+
+/**
+ * Scroll-linked botanical story progress bar & floating chapter navigator
+ * so guests can see where they are in the invitation and jump to any chapter.
+ */
+export function StoryProgressTracker({ visible }: StoryProgressTrackerProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const [scrollPercent, setScrollPercent] = useState(0);
+  const [activeId, setActiveId] = useState<string>('hero');
+
+  useEffect(() => {
+    if (!visible) return;
+
+    const updateProgress = () => {
+      const doc = document.documentElement;
+      const scrollable = doc.scrollHeight - window.innerHeight;
+      const pct = scrollable > 0 ? Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100)) : 0;
+      setScrollPercent(pct);
+
+      const triggerY = window.scrollY + window.innerHeight * 0.35;
+      let current: string = STORY_CHAPTERS[0].id;
+      for (const ch of STORY_CHAPTERS) {
+        const el = document.getElementById(ch.id);
+        if (el && el.offsetTop <= triggerY) {
+          current = ch.id;
+        }
+      }
+      setActiveId(current);
+    };
+
+    updateProgress();
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateProgress);
+      window.removeEventListener('resize', updateProgress);
+    };
+  }, [visible]);
+
+  if (!visible) return null;
+
+  const handleJump = (id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+  };
+
+  return (
+    <nav
+      aria-label="Invitation chapters"
+      className="fixed bottom-3 left-1/2 z-40 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 rounded-full border border-wine-700/15 bg-ivory-50/92 px-2.5 py-1.5 shadow-card backdrop-blur-md"
+    >
+      {/* Thin botanical progress track */}
+      <div
+        aria-hidden="true"
+        className="mx-2 mb-1 h-0.5 overflow-hidden rounded-full bg-wine-700/10"
+      >
+        <div
+          className="h-full rounded-full bg-gradient-to-r from-marigold-400 via-wine-700 to-sage-500 transition-[width] duration-150"
+          style={{ width: `${scrollPercent}%` }}
+        />
+      </div>
+
+      <ul className="flex items-center justify-between gap-0.5">
+        {STORY_CHAPTERS.map((ch) => {
+          const isActive = activeId === ch.id;
+          return (
+            <li key={ch.id}>
+              <button
+                type="button"
+                onClick={() => handleJump(ch.id)}
+                className={`min-h-[30px] rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  isActive
+                    ? 'bg-wine-700 text-ivory-50 shadow-sm'
+                    : 'text-wine-800 hover:bg-blush-100/70'
+                }`}
+              >
+                {ch.label}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

@@ -1,5 +1,13 @@
 import { useRef, useState } from 'react';
-import { ArrowUp, Check, Copy, Flower2, HeartHandshake, RotateCcw, Sparkles } from 'lucide-react';
+import {
+  ArrowUp,
+  Check,
+  Copy,
+  Flame,
+  HeartHandshake,
+  RotateCcw,
+  Sparkles,
+} from 'lucide-react';
 import { CoupleScene } from '@/components/characters/CoupleScene';
 import { BotanicalCorner } from '@/components/florals/BotanicalCorner';
 import { MandapCanopy } from '@/components/florals/MandapCanopy';
@@ -25,6 +33,15 @@ const SHOWER_PETALS = [
   { id: 8, x: '82%', color: '#F6D6DE', size: 14 },
 ] as const;
 
+const MANDAP_DIYAS = [
+  { id: 1, posClass: 'left-[8%] bottom-[4%]' },
+  { id: 2, posClass: 'left-[16%] bottom-[3%]' },
+  { id: 3, posClass: 'left-[24%] bottom-[4%]' },
+  { id: 4, posClass: 'right-[24%] bottom-[4%]' },
+  { id: 5, posClass: 'right-[16%] bottom-[3%]' },
+  { id: 6, posClass: 'right-[8%] bottom-[4%]' },
+] as const;
+
 /**
  * Section 8: Animated Wedding Mandap Finale & Keepsake Footer.
  * Frames Vasu & Riddhi under a marigold-and-lotus wedding mandap with an
@@ -35,8 +52,7 @@ export function WeddingFinaleSection({
   onReplayEntrance,
 }: WeddingFinaleSectionProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
-  const [blessingCount, setBlessingCount] = useState(0);
-  const [showerTrigger, setShowerTrigger] = useState(0);
+  const [diyaCount, setDiyaCount] = useState(0);
   const [copiedHashtag, setCopiedHashtag] = useState(false);
 
   const scopeRef = useRef<HTMLDivElement>(null);
@@ -71,39 +87,38 @@ export function WeddingFinaleSection({
     { scope: scopeRef, dependencies: [shouldAnimate] },
   );
 
-  // Interactive Phoolon Ki Barish (petal shower) burst inside the mandap
+  // Continuous ambient Phoolon Ki Barish (petal shower) inside the mandap (no click required)
   useGSAP(
     () => {
-      if (showerTrigger === 0 || !shouldAnimate || !petalBurstRef.current) return;
+      if (!shouldAnimate || !petalBurstRef.current) return;
 
       const items = petalBurstRef.current.querySelectorAll('.mandap-shower-petal');
-      gsap.fromTo(
-        items,
-        { y: -20, opacity: 0, scale: 0.7, rotation: 0 },
-        {
-          y: 190,
-          opacity: 1,
-          scale: 1,
-          rotation: 195,
-          stagger: { each: 0.06, from: 'random' },
-          duration: 1.25,
-          ease: 'power1.out',
-          onComplete: () => {
-            gsap.to(items, {
-              opacity: 0,
-              duration: 0.35,
-            });
+      items.forEach((item, idx) => {
+        gsap.fromTo(
+          item,
+          { y: -18, x: 0, opacity: 0, scale: 0.75, rotation: 0 },
+          {
+            y: 210,
+            x: idx % 2 === 0 ? 16 : -16,
+            opacity: 0.9,
+            scale: 1,
+            rotation: idx % 2 === 0 ? 200 : -200,
+            duration: 3.2 + (idx % 3) * 0.6,
+            delay: idx * 0.42,
+            repeat: -1,
+            ease: 'none',
           },
-        },
-      );
+        );
+      });
     },
-    { scope: scopeRef, dependencies: [showerTrigger, shouldAnimate] },
+    { scope: scopeRef, dependencies: [shouldAnimate] },
   );
 
-  const handleShowerPetals = () => {
-    setBlessingCount((prev) => prev + 1);
-    setShowerTrigger((prev) => prev + 1);
+  const handleLightDiya = () => {
+    setDiyaCount((prev) => prev + 1);
   };
+
+  const litDiyas = Math.min(MANDAP_DIYAS.length, diyaCount);
 
   const handleCopyHashtag = async () => {
     try {
@@ -119,7 +134,7 @@ export function WeddingFinaleSection({
     <SectionContainer
       id="finale"
       ariaLabel="Animated Wedding Mandap Finale"
-      className="pt-3.5 pb-10 sm:pt-5 sm:pb-14"
+      className="pt-3.5 pb-20 sm:pt-5 sm:pb-24"
     >
       <div
         ref={scopeRef}
@@ -191,27 +206,47 @@ export function WeddingFinaleSection({
                   className="h-[60%]"
                 />
               </div>
+
+              {/* Interactive Ashirwad Diyas Along Mandap Base */}
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30">
+                {MANDAP_DIYAS.map((diya, idx) => {
+                  const isLit = idx < litDiyas;
+                  return (
+                    <div
+                      key={diya.id}
+                      className={`absolute flex flex-col items-center transition-all duration-500 ${diya.posClass} ${
+                        isLit ? 'scale-110 opacity-100' : 'scale-95 opacity-45'
+                      }`}
+                    >
+                      {isLit ? (
+                        <span className="mb-0.5 h-3.5 w-2.5 animate-pulse rounded-full bg-gradient-to-t from-marigold-500 via-marigold-300 to-ivory-50 shadow-[0_0_12px_4px_rgba(244,169,34,0.65)]" />
+                      ) : (
+                        <span className="mb-0.5 h-3.5 w-2.5" />
+                      )}
+                      <span className="h-2 w-5 rounded-b-full border border-wine-700/40 bg-peach-300 shadow-sm sm:h-2.5 sm:w-6" />
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
-          {/* Interactive Shower Blessings Action */}
+          {/* Interactive Light a Diya & Blessings Action */}
           <div className="finale-reveal mt-6 flex flex-col items-center gap-2">
             <button
               type="button"
-              onClick={handleShowerPetals}
+              onClick={handleLightDiya}
               className="inline-flex min-h-[48px] items-center gap-2.5 rounded-full border border-marigold-400/80 bg-wine-700 px-6 py-2.5 text-sm font-semibold text-ivory-50 shadow-card transition-colors hover:bg-wine-800"
             >
-              <Flower2 className="h-4 w-4 text-marigold-300" aria-hidden="true" />
-              <span>Shower Petals &amp; Blessings</span>
+              <Flame className="h-4 w-4 text-marigold-300" aria-hidden="true" />
+              <span>Light a Diya &amp; Send Blessings</span>
               <HeartHandshake className="h-4 w-4 text-blush-200" aria-hidden="true" />
             </button>
 
-            <p aria-live="polite" className="min-h-[1.25rem] text-xs font-medium tabular-nums text-sage-600">
-              {blessingCount > 0
-                ? `Blessings showered ${blessingCount} ${
-                    blessingCount === 1 ? 'time' : 'times'
-                  } — thank you!`
-                : 'Send your warm floral blessings to Vasu & Riddhi'}
+            <p aria-live="polite" className="min-h-[1.25rem] text-xs font-medium text-sage-600">
+              {diyaCount > 0
+                ? 'Your Ashirwad Diya & Blessings are glowing for Vasu & Riddhi — thank you!'
+                : 'Light an Ashirwad diya and send your blessings to Vasu & Riddhi'}
             </p>
           </div>
 

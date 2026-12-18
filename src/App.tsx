@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PageShell } from '@/components/layout/PageShell';
+import { StoryProgressTracker } from '@/components/layout/StoryProgressTracker';
 import { TopBar } from '@/components/layout/TopBar';
 import { CelebrationDaySection } from '@/components/sections/CelebrationDaySection';
 import { FamilyRsvpSection } from '@/components/sections/FamilyRsvpSection';
@@ -31,6 +32,7 @@ export function App() {
     typeof window !== 'undefined' ? window.location.pathname : '/',
   );
   const [isEntranceOpen, setIsEntranceOpen] = useState(true);
+  const [isHeroRevealed, setIsHeroRevealed] = useState(false);
   const [isMotionPaused, setIsMotionPaused] = useState(false);
   const mainHeadingRef = useRef<HTMLHeadingElement>(null);
 
@@ -42,8 +44,13 @@ export function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  const handleRevealStart = useCallback(() => {
+    setIsHeroRevealed(true);
+  }, []);
+
   const handleEntranceComplete = useCallback(() => {
     setIsEntranceOpen(false);
+    setIsHeroRevealed(true);
     requestAnimationFrame(() => {
       ScrollTrigger.refresh();
       mainHeadingRef.current?.focus();
@@ -61,7 +68,14 @@ export function App() {
 
   return (
     <>
-      {isEntranceOpen ? <FloralEntrance onOpenComplete={handleEntranceComplete} /> : null}
+      {isEntranceOpen ? (
+        <FloralEntrance
+          onRevealStart={handleRevealStart}
+          onOpenComplete={handleEntranceComplete}
+        />
+      ) : null}
+
+      <StoryProgressTracker visible={!isEntranceOpen} />
 
       <PageShell
         inert={isEntranceOpen}
@@ -69,7 +83,10 @@ export function App() {
           <TopBar
             isMotionPaused={isMotionPaused}
             onToggleMotion={() => setIsMotionPaused((prev) => !prev)}
-            onReplayEntrance={() => setIsEntranceOpen(true)}
+            onReplayEntrance={() => {
+              setIsHeroRevealed(false);
+              setIsEntranceOpen(true);
+            }}
           />
         }
         footer={
@@ -87,7 +104,7 @@ export function App() {
         <HeroSection
           headingRef={mainHeadingRef}
           isMotionPaused={isMotionPaused}
-          isEntranceOpen={isEntranceOpen}
+          isHeroRevealed={isHeroRevealed}
         />
 
         <CelebrationDaySection
