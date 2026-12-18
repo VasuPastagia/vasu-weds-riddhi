@@ -5,6 +5,7 @@ import {
   Check,
   Copy,
   Edit3,
+  Loader2,
   Send,
   Sparkles,
   Users,
@@ -15,6 +16,7 @@ import { SectionContainer } from '@/components/layout/SectionContainer';
 import { WEDDING_DATA } from '@/data/wedding';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { FLORAL_MOTION, gsap, useGSAP } from '@/lib/gsap';
+import { submitRsvpToGoogleSheet } from '@/lib/rsvpSheet';
 
 interface FamilyRsvpSectionProps {
   isMotionPaused: boolean;
@@ -87,6 +89,8 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
   );
   const [touched, setTouched] = useState<TouchedFields>({ guestName: false, phone: false });
   const [isSubmitted, setIsSubmitted] = useState<boolean>(Boolean(savedInitial));
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
 
@@ -132,13 +136,15 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
     });
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSubmitting) return;
 
     const nextNameError = validateGuestName(formState.guestName);
     const nextPhoneError = validatePhone(formState.phone);
 
     setTouched({ guestName: true, phone: true });
+    setSubmitError(null);
 
     if (nextNameError) {
       setLiveAnnouncement(`Full Name: ${nextNameError}`);
@@ -149,6 +155,35 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
     if (nextPhoneError) {
       setLiveAnnouncement(`Phone Number: ${nextPhoneError}`);
       phoneInputRef.current?.focus();
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    const selectedNames = ALL_CEREMONIES.filter((c) =>
+      formState.selectedEventIds.includes(c.id),
+    ).map((c) => c.name);
+
+    const result = await submitRsvpToGoogleSheet({
+      submittedAt: new Date().toISOString(),
+      guestName: formState.guestName.trim(),
+      phone: formState.phone.trim(),
+      attendance: formState.attendance,
+      guestCount: formState.attendance === 'attending' ? formState.guestCount : 0,
+      events: formState.attendance === 'attending' ? selectedNames.join(', ') : 'None',
+      wishes: formState.wishes.trim(),
+      source: 'https://vasu-weds-riddhi.vercel.app/',
+    });
+
+    setIsSubmitting(false);
+
+    if (!result.synced) {
+      const errorMsg =
+        result.reason === 'unconfigured'
+          ? 'RSVP sheet webhook is not configured (RSVP_SHEET_WEBHOOK_URL is missing).'
+          : 'Could not save your RSVP to the Google Sheet right now. Please try again.';
+      setSubmitError(errorMsg);
+      setLiveAnnouncement(errorMsg);
       return;
     }
 
@@ -175,10 +210,9 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
       `RSVP — ${couple.groom.firstName} & ${couple.bride.firstName} (${couple.hashtag})`,
       `Guest: ${formState.guestName}`,
       `Phone: ${formState.phone}`,
-      `Status: ${
-        formState.attendance === 'attending'
-          ? `Joyfully Attending (${formState.guestCount} ${formState.guestCount === 1 ? 'guest' : 'guests'})`
-          : 'Regretfully Unable to Attend'
+      `Status: ${formState.attendance === 'attending'
+        ? `Joyfully Attending (${formState.guestCount} ${formState.guestCount === 1 ? 'guest' : 'guests'})`
+        : 'Regretfully Unable to Attend'
       }`,
     ];
 
@@ -322,9 +356,8 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
                     <dt className="font-medium text-wine-700">Response</dt>
                     <dd className="font-semibold">
                       {formState.attendance === 'attending'
-                        ? `Joyfully Attending (${formState.guestCount} ${
-                            formState.guestCount === 1 ? 'guest' : 'guests'
-                          })`
+                        ? `Joyfully Attending (${formState.guestCount} ${formState.guestCount === 1 ? 'guest' : 'guests'
+                        })`
                         : 'Regretfully Unable to Attend'}
                     </dd>
                   </div>
@@ -422,11 +455,10 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
                       setFormState((prev) => ({ ...prev, guestName: e.target.value }))
                     }
                     onBlur={() => setTouched((prev) => ({ ...prev, guestName: true }))}
-                    className={`min-h-[48px] rounded-xl border bg-ivory-50 px-3.5 py-2.5 text-base text-wine-950 transition-colors ${
-                      nameError
-                        ? 'border-red-600 bg-red-50/60'
-                        : 'border-wine-700/25 focus:border-wine-700'
-                    }`}
+                    className={`min-h-[48px] rounded-xl border bg-ivory-50 px-3.5 py-2.5 text-base text-wine-950 transition-colors ${nameError
+                      ? 'border-red-600 bg-red-50/60'
+                      : 'border-wine-700/25 focus:border-wine-700'
+                      }`}
                   />
                   {nameError ? (
                     <p
@@ -461,11 +493,10 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
                     value={formState.phone}
                     onChange={(e) => setFormState((prev) => ({ ...prev, phone: e.target.value }))}
                     onBlur={() => setTouched((prev) => ({ ...prev, phone: true }))}
-                    className={`min-h-[48px] rounded-xl border bg-ivory-50 px-3.5 py-2.5 text-base text-wine-950 transition-colors ${
-                      phoneError
-                        ? 'border-red-600 bg-red-50/60'
-                        : 'border-wine-700/25 focus:border-wine-700'
-                    }`}
+                    className={`min-h-[48px] rounded-xl border bg-ivory-50 px-3.5 py-2.5 text-base text-wine-950 transition-colors ${phoneError
+                      ? 'border-red-600 bg-red-50/60'
+                      : 'border-wine-700/25 focus:border-wine-700'
+                      }`}
                   />
                   {phoneError ? (
                     <p
@@ -496,11 +527,10 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
                         <label
                           key={option.value}
                           htmlFor={radioId}
-                          className={`flex min-h-[48px] cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm font-medium transition-colors ${
-                            isChecked
-                              ? 'border-wine-700 bg-blush-50 text-wine-950'
-                              : 'border-wine-700/20 bg-ivory-100/60 text-wine-800 hover:bg-blush-50/50'
-                          }`}
+                          className={`flex min-h-[48px] cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm font-medium transition-colors ${isChecked
+                            ? 'border-wine-700 bg-blush-50 text-wine-950'
+                            : 'border-wine-700/20 bg-ivory-100/60 text-wine-800 hover:bg-blush-50/50'
+                            }`}
                         >
                           <input
                             id={radioId}
@@ -563,11 +593,10 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
                             <label
                               key={ev.id}
                               htmlFor={cbId}
-                              className={`flex min-h-[48px] cursor-pointer items-start gap-2.5 rounded-xl border px-3 py-2.5 text-xs transition-colors ${
-                                checked
-                                  ? 'border-sage-500/60 bg-sage-100/60 text-wine-950'
-                                  : 'border-wine-700/15 bg-ivory-100/60 text-wine-800 hover:bg-ivory-50'
-                              }`}
+                              className={`flex min-h-[48px] cursor-pointer items-start gap-2.5 rounded-xl border px-3 py-2.5 text-xs transition-colors ${checked
+                                ? 'border-sage-500/60 bg-sage-100/60 text-wine-950'
+                                : 'border-wine-700/15 bg-ivory-100/60 text-wine-800 hover:bg-ivory-50'
+                                }`}
                             >
                               <input
                                 id={cbId}
@@ -607,12 +636,35 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
                   />
                 </div>
 
+                {submitError ? (
+                  <p
+                    role="alert"
+                    className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800"
+                  >
+                    <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{submitError}</span>
+                  </p>
+                ) : null}
+
                 <button
                   type="submit"
-                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-marigold-400/70 bg-wine-700 px-6 py-3 text-sm font-semibold tracking-wide text-ivory-50 shadow-card transition-colors hover:bg-wine-800 sm:w-auto"
+                  disabled={isSubmitting}
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-marigold-400/70 bg-wine-700 px-6 py-3 text-sm font-semibold tracking-wide text-ivory-50 shadow-card transition-colors hover:bg-wine-800 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
                 >
-                  <Send className="h-4 w-4 text-marigold-300" aria-hidden="true" />
-                  <span>Confirm RSVP</span>
+                  {isSubmitting ? (
+                    <>
+                      <Loader2
+                        className="h-4 w-4 animate-spin text-marigold-300"
+                        aria-hidden="true"
+                      />
+                      <span>Saving RSVP...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-4 w-4 text-marigold-300" aria-hidden="true" />
+                      <span>Confirm RSVP</span>
+                    </>
+                  )}
                 </button>
               </form>
             )}
