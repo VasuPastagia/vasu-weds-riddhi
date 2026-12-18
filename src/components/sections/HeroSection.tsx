@@ -208,20 +208,14 @@ export function HeroSection({
                 tabIndex={-1}
                 className="mt-3 grid grid-cols-[1fr_auto_1fr] items-baseline gap-1 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine-700 sm:gap-4"
               >
-                <span className="font-display text-2xl font-semibold tracking-tight text-wine-950 sm:text-4xl lg:text-[2.75rem]">
-                  {couple.groom.firstName}{' '}
-                  <span className="block text-lg font-medium text-wine-800 sm:inline sm:text-3xl lg:text-4xl">
-                    Pastagia
-                  </span>
+                <span className="font-display text-3xl font-semibold tracking-tight text-wine-950 sm:text-4xl lg:text-[2.75rem]">
+                  {couple.groom.firstName}
                 </span>
 
                 <span className="font-script text-2xl text-marigold-500 sm:text-4xl">&amp;</span>
 
-                <span className="font-display text-2xl font-semibold tracking-tight text-wine-950 sm:text-4xl lg:text-[2.75rem]">
-                  {couple.bride.firstName}{' '}
-                  <span className="block text-lg font-medium text-wine-800 sm:inline sm:text-3xl lg:text-4xl">
-                    Rana
-                  </span>
+                <span className="font-display text-3xl font-semibold tracking-tight text-wine-950 sm:text-4xl lg:text-[2.75rem]">
+                  {couple.bride.firstName}
                 </span>
               </h1>
 

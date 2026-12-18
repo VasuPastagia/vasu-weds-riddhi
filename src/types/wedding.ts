@@ -53,6 +53,10 @@ export interface CeremonyEvent {
   readonly ladyOptions: readonly DressCodeSwatch[];
   readonly defaultGentlemanIndex?: number;
   readonly defaultLadyIndex?: number;
+  readonly illustrationSrc: string;
+  readonly illustrationAlt: string;
+  readonly highlightTag: string;
+  readonly highlights: readonly string[];
   readonly gentlemenAttire?: string;
   readonly ladiesAttire?: string;
   readonly description?: string;
