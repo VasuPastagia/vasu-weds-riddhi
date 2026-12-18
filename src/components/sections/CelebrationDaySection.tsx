@@ -61,7 +61,7 @@ function CeremonyCard({
     totalCount === 1 ? 'w-full max-w-[420px] mx-auto' : 'w-full';
 
   const isPetalCeremony =
-    event.id === 'phoolon-ki-haldi' || event.id === 'vargodo-varmala-hast-melap';
+    event.id === 'phoolon-ki-haldi' || event.id === 'varghodo-varmala-hast-melap';
   const isSangeet = event.id === 'mocktail-reception-sangeet';
 
   return (
@@ -91,9 +91,8 @@ function CeremonyCard({
         {/* Ceremony-specific interactive micro-moment overlay */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
-            isActiveMoment ? 'opacity-100' : 'opacity-0'
-          }`}
+          className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${isActiveMoment ? 'opacity-100' : 'opacity-0'
+            }`}
         >
           {isPetalCeremony ? (
             <>
@@ -234,9 +233,8 @@ export function CelebrationDaySection({
 
         <BotanicalCorner
           position={dayNumber === 1 ? 'top-left' : 'top-right'}
-          className={`pointer-events-none absolute top-0 h-20 w-20 opacity-75 sm:h-32 sm:w-32 ${
-            dayNumber === 1 ? 'left-0' : 'right-0'
-          }`}
+          className={`pointer-events-none absolute top-0 h-20 w-20 opacity-75 sm:h-32 sm:w-32 ${dayNumber === 1 ? 'left-0' : 'right-0'
+            }`}
         />
 
         {/* Centered Day Header */}

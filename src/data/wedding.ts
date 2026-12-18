@@ -116,9 +116,9 @@ export const WEDDING_DATA: WeddingData = {
   ],
   dayTwoEvents: [
     {
-      id: 'vargodo-varmala-hast-melap',
+      id: 'varghodo-varmala-hast-melap',
       day: 2,
-      name: 'Vargodo & Hast Melap (Marriage Ceremony)',
+      name: 'Varghodo & Hast Melap (Marriage Ceremony)',
       dateLabel: 'Tuesday, 16 February 2027',
       timeLabel: '6:00 PM Onwards',
       venueName: 'Khambhati Wadi, Surat',
@@ -138,10 +138,10 @@ export const WEDDING_DATA: WeddingData = {
       ],
       defaultGentlemanIndex: 0,
       defaultLadyIndex: 0,
-      illustrationSrc: '/assets/ceremonies/vargodo-varmala.jpg',
+      illustrationSrc: '/assets/ceremonies/varghodo-varmala.jpg',
       illustrationAlt: 'Watercolour illustration of Vasu and Riddhi beneath a marigold mandap for the Marriage Ceremony',
       highlightTag: 'Baraat & Sacred Union',
-      highlights: ['Royal Vargodo Procession', 'Sacred Hast Melap', 'Wedding Blessings'],
+      highlights: ['Royal Varghodo Procession', 'Sacred Hast Melap', 'Wedding Blessings'],
     },
   ],
   venues: [
@@ -158,7 +158,7 @@ export const WEDDING_DATA: WeddingData = {
     {
       id: 'khambhati-wadi',
       dayLabel: 'Day 2 · Tuesday, 16 February 2027',
-      ceremoniesLabel: 'Vargodo & Hast Melap (Marriage Ceremony)',
+      ceremoniesLabel: 'Varghodo & Hast Melap (Marriage Ceremony)',
       name: 'Khambhati Wadi, Surat',
       addressLines: ['Khambhati Wadi', 'Surat, Gujarat, India'],
       city: 'Surat, Gujarat, India',
