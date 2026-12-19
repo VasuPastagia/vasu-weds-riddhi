@@ -1,15 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CalendarHeart, MailOpen, MapPin, Pause, Play } from 'lucide-react';
+import { CalendarHeart, Globe, MailOpen, MapPin, Pause, Play } from 'lucide-react';
 import { BotanicalCorner } from '@/components/florals/BotanicalCorner';
 import { MarigoldToran } from '@/components/florals/MarigoldToran';
 import { PetalDrift } from '@/components/florals/PetalDrift';
 import { VRMonogram } from '@/components/ui/VRMonogram';
+import { translateDataText, useLanguage } from '@/context/LanguageContext';
 import { WEDDING_DATA } from '@/data/wedding';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { FLORAL_MOTION, gsap, useGSAP } from '@/lib/gsap';
 import { getInvitedGuestName } from '@/lib/guestInvite';
 
+import type { InviteSide } from '@/types/wedding';
+
 interface FloralEntranceProps {
+  selectedSide: InviteSide | null;
+  displayDates: string;
+  onSelectSide: (side: InviteSide) => void;
   onRevealStart?: () => void;
   onOpenComplete: () => void;
 }
@@ -20,7 +26,13 @@ interface FloralEntranceProps {
  * When opened, the seal releases, the 3D top flap folds back, the invitation
  * card glides up concisely, and the view cross-fades seamlessly into the Hero.
  */
-export function FloralEntrance({ onRevealStart, onOpenComplete }: FloralEntranceProps) {
+export function FloralEntrance({
+  selectedSide,
+  displayDates,
+  onSelectSide,
+  onRevealStart,
+  onOpenComplete,
+}: FloralEntranceProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const [isOpening, setIsOpening] = useState(false);
   const [isMotionPaused, setIsMotionPaused] = useState(false);
@@ -35,7 +47,10 @@ export function FloralEntrance({ onRevealStart, onOpenComplete }: FloralEntrance
   const openButtonRef = useRef<HTMLButtonElement>(null);
 
   const { couple, scheduleMeta } = WEDDING_DATA;
+  const { lang, toggleLang, tr } = useLanguage();
   const guestName = getInvitedGuestName();
+  const groomFirst = translateDataText(couple.groom.firstName, lang);
+  const brideFirst = translateDataText(couple.bride.firstName, lang);
 
   useEffect(() => {
     openButtonRef.current?.focus();
@@ -216,9 +231,19 @@ export function FloralEntrance({ onRevealStart, onOpenComplete }: FloralEntrance
       {/* Drifting Watercolour Petals */}
       {!prefersReducedMotion ? <PetalDrift paused={isMotionPaused} className="z-10" /> : null}
 
-      {/* Accessible Motion Pause/Play Control (WCAG 2.2.2) */}
-      {!prefersReducedMotion ? (
-        <div className="absolute top-4 right-4 z-40 sm:top-6 sm:right-6">
+      {/* Top-Right Controls: Language Switcher + Motion Pause/Play */}
+      <div className="absolute top-4 right-4 z-40 flex items-center gap-2 sm:top-6 sm:right-6">
+        <button
+          type="button"
+          onClick={toggleLang}
+          aria-label={lang === 'en' ? 'Switch language to Gujarati' : 'Switch language to English'}
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-wine-700/20 bg-ivory-50/95 px-3.5 py-2 text-xs font-semibold text-wine-900 shadow-sm transition-colors hover:bg-blush-50"
+        >
+          <Globe className="h-3.5 w-3.5 text-wine-700" aria-hidden="true" />
+          <span>{lang === 'en' ? 'ગુજરાતી' : 'English'}</span>
+        </button>
+
+        {!prefersReducedMotion ? (
           <button
             type="button"
             onClick={() => setIsMotionPaused((prev) => !prev)}
@@ -227,17 +252,17 @@ export function FloralEntrance({ onRevealStart, onOpenComplete }: FloralEntrance
             {isMotionPaused ? (
               <>
                 <Play className="h-3.5 w-3.5 text-wine-700" aria-hidden="true" />
-                <span>Play motion</span>
+                <span>{tr('Play motion', 'એનિમેશન શરૂ')}</span>
               </>
             ) : (
               <>
                 <Pause className="h-3.5 w-3.5 text-wine-700" aria-hidden="true" />
-                <span>Pause motion</span>
+                <span>{tr('Pause motion', 'રોકો')}</span>
               </>
             )}
           </button>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
 
       {/* 3D Floral Envelope Stage */}
       <div
@@ -270,23 +295,31 @@ export function FloralEntrance({ onRevealStart, onOpenComplete }: FloralEntrance
               className="mb-1.5 h-11 w-auto object-contain sm:h-14"
             />
             <p className="font-script text-2xl text-wine-700 sm:text-3xl">
-              {couple.themeTitle}
+              {translateDataText(couple.themeTitle, lang)}
             </p>
             <h1
               id="entrance-heading"
               className="mt-1 font-display text-3xl font-semibold tracking-tight text-wine-950 sm:text-4xl"
             >
-              {couple.groom.firstName} <span className="text-marigold-500">&amp;</span>{' '}
-              {couple.bride.firstName}
+              {selectedSide === 'riddhi' ? (
+                <>
+                  {brideFirst} <span className="text-marigold-500">&amp;</span> {groomFirst}
+                </>
+              ) : (
+                <>
+                  {groomFirst} <span className="text-marigold-500">&amp;</span> {brideFirst}
+                </>
+              )}
             </h1>
             <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-wine-800">
               <span className="inline-flex items-center gap-1 rounded-full bg-blush-100/90 px-3 py-1">
                 <CalendarHeart className="h-3.5 w-3.5 text-wine-700" aria-hidden="true" />
-                {scheduleMeta.displayDates}
+                {translateDataText(displayDates, lang)}
               </span>
               <span className="inline-flex items-center gap-1 rounded-full bg-sage-100 px-3 py-1 text-sage-600">
                 <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                {scheduleMeta.city}, {scheduleMeta.state}
+                {translateDataText(scheduleMeta.city, lang)},{' '}
+                {translateDataText(scheduleMeta.state, lang)}
               </span>
             </div>
             <p className="mt-2.5 text-xs font-medium tracking-widest text-wine-muted uppercase">
@@ -354,7 +387,7 @@ export function FloralEntrance({ onRevealStart, onOpenComplete }: FloralEntrance
               {guestName ? (
                 <>
                   <p className="text-[11px] font-semibold tracking-[0.2em] text-sage-600 uppercase">
-                    Sneh Amantran
+                    {tr('Sneh Amantran', 'સસ્નેહ આમંત્રણ')}
                   </p>
                   <p className="mt-0.5 font-display text-xl font-semibold text-wine-950 sm:text-2xl">
                     {guestName}
@@ -363,10 +396,13 @@ export function FloralEntrance({ onRevealStart, onOpenComplete }: FloralEntrance
               ) : (
                 <>
                   <p className="font-script text-2xl text-wine-800 sm:text-3xl">
-                    {couple.themeTitle}
+                    {translateDataText(couple.themeTitle, lang)}
                   </p>
                   <p className="mt-0.5 text-xs font-semibold tracking-[0.2em] text-sage-600 uppercase">
-                    {couple.groom.firstName} &amp; {couple.bride.firstName} · {scheduleMeta.city}
+                    {selectedSide === 'riddhi'
+                      ? `${brideFirst} & ${groomFirst}`
+                      : `${groomFirst} & ${brideFirst}`}{' '}
+                    · {translateDataText(scheduleMeta.city, lang)}
                   </p>
                 </>
               )}
@@ -423,7 +459,13 @@ export function FloralEntrance({ onRevealStart, onOpenComplete }: FloralEntrance
           >
             <button
               type="button"
-              onClick={handleOpen}
+              onClick={() => {
+                if (!selectedSide) {
+                  openButtonRef.current?.focus();
+                  return;
+                }
+                handleOpen();
+              }}
               disabled={isOpening}
               aria-label="Break wax seal and open wedding invitation"
               className="group relative flex h-20 w-20 items-center justify-center rounded-full focus-visible:outline-wine-700 sm:h-24 sm:w-24"
@@ -440,21 +482,66 @@ export function FloralEntrance({ onRevealStart, onOpenComplete }: FloralEntrance
         </div>
       </div>
 
-      {/* Clear Accessible CTA Below Envelope */}
+      {/* Clear Accessible CTA / Fallback Side Selector Below Envelope */}
       <div ref={actionRowRef} className="relative z-30 mt-8 text-center sm:mt-10">
-        <p className="mb-3 text-xs font-medium tracking-[0.2em] text-wine-800/80 uppercase">
-          Tap the seal to unseal your invitation
-        </p>
-        <button
-          ref={openButtonRef}
-          type="button"
-          onClick={handleOpen}
-          disabled={isOpening}
-          className="inline-flex min-h-[48px] min-w-[220px] items-center justify-center gap-2.5 rounded-full border border-marigold-400/70 bg-wine-700 px-7 py-3 text-sm font-semibold tracking-wide text-ivory-50 shadow-card transition-colors duration-200 hover:bg-wine-800 disabled:opacity-75"
-        >
-          <MailOpen className="h-4 w-4 text-marigold-300" aria-hidden="true" />
-          <span>{isOpening ? 'Opening Envelope…' : 'Open Invitation'}</span>
-        </button>
+        {selectedSide === null ? (
+          <div className="mx-auto max-w-lg space-y-3">
+            <p className="text-xs font-semibold tracking-[0.16em] text-wine-800 uppercase">
+              {tr(
+                'Whose family or friends are you celebrating with?',
+                'તમે કોના પરિવાર કે મિત્રો તરફથી પધારી રહ્યા છો?',
+              )}
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                ref={openButtonRef}
+                type="button"
+                onClick={() => {
+                  onSelectSide('vasu');
+                  handleOpen();
+                }}
+                disabled={isOpening}
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-marigold-400/75 bg-wine-700 px-5 py-2.5 text-xs font-semibold tracking-wide text-ivory-50 shadow-card transition-colors hover:bg-wine-800 sm:text-sm"
+              >
+                <MailOpen className="h-4 w-4 text-marigold-300" aria-hidden="true" />
+                <span>{tr("Vasu's Side (15–16 Feb)", 'વાસુ તરફથી (૧૫–૧૬ ફેબ્રુ.)')}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectSide('riddhi');
+                  handleOpen();
+                }}
+                disabled={isOpening}
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-marigold-400/75 bg-ivory-50 px-5 py-2.5 text-xs font-semibold tracking-wide text-wine-950 shadow-card transition-colors hover:bg-blush-50 sm:text-sm"
+              >
+                <MailOpen className="h-4 w-4 text-wine-700" aria-hidden="true" />
+                <span>{tr("Riddhi's Side (16 Feb)", 'રિદ્ધિ તરફથી (૧૬ ફેબ્રુ.)')}</span>
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <p className="mb-3 text-xs font-medium tracking-[0.2em] text-wine-800/80 uppercase">
+              {tr('Tap the seal to unseal your invitation', 'આમંત્રણ ખોલવા માટે સીલ પર ટચ કરો')}
+            </p>
+            <button
+              ref={openButtonRef}
+              type="button"
+              onClick={handleOpen}
+              disabled={isOpening}
+              className="inline-flex min-h-[48px] min-w-[220px] items-center justify-center gap-2.5 rounded-full border border-marigold-400/70 bg-wine-700 px-7 py-3 text-sm font-semibold tracking-wide text-ivory-50 shadow-card transition-colors duration-200 hover:bg-wine-800 disabled:opacity-75"
+            >
+              <MailOpen className="h-4 w-4 text-marigold-300" aria-hidden="true" />
+              <span>
+                {isOpening
+                  ? tr('Opening Envelope…', 'પરબીડિયું ખુલી રહ્યું છે…')
+                  : tr('Open Invitation', 'આમંત્રણ ખોલો')}
+              </span>
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

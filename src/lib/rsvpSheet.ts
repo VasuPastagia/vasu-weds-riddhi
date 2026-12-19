@@ -1,5 +1,6 @@
 export interface RsvpSubmissionPayload {
   submittedAt: string;
+  side: string;
   guestName: string;
   phone: string;
   attendance: 'attending' | 'declining';

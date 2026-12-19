@@ -9,39 +9,55 @@ import { HeroSection } from '@/components/sections/HeroSection';
 import { NotFoundPage } from '@/components/sections/NotFoundPage';
 import { VenueSection } from '@/components/sections/VenueSection';
 import { WeddingFinaleSection } from '@/components/sections/WeddingFinaleSection';
-import { WEDDING_DATA } from '@/data/wedding';
+import { translateDataText, useLanguage } from '@/context/LanguageContext';
+import { getSideSchedule, WEDDING_DATA } from '@/data/wedding';
 import { ScrollTrigger } from '@/lib/gsap';
-
-function isKnownRoute(pathname: string): boolean {
-  const normalized = pathname.replace(/\/+$/, '') || '/';
-  return normalized === '/' || normalized === '/index.html';
-}
+import { getInviteSideFromPath, isKnownInviteRoute } from '@/lib/guestInvite';
+import type { InviteSide } from '@/types/wedding';
 
 /**
  * Complete Vasu Weds Riddhi wedding invitation application:
+ * - Clean path routing (`/vasu`, `/vasu-sangeet`, `/riddhi`) + fallback selector on `/`
+ * - English (default) & Gujarati language switcher
  * - Animated Floral Envelope Entrance
- * - Hero featuring Animated Vasu & Riddhi
- * - Celebrations & Dress Code — Day 1 (15 Feb 2027) & Day 2 (16 Feb 2027)
- * - Wedding Venues & Google Maps (Shree Party Plot & Khambhati Wadi, Surat)
- * - Family Invitation & Interactive RSVP
- * - Animated Wedding Mandap Finale & Keepsake Footer
- * - Custom 404 page for unmatched routes
+ * - Hero, Side-specific Celebrations, Venues, RSVP & Mandap Finale
  */
 export function App() {
   const [pathname, setPathname] = useState(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/',
+  );
+  const [selectedSide, setSelectedSide] = useState<InviteSide | null>(() =>
+    typeof window !== 'undefined' ? getInviteSideFromPath(window.location.pathname) : null,
   );
   const [isEntranceOpen, setIsEntranceOpen] = useState(true);
   const [isHeroRevealed, setIsHeroRevealed] = useState(false);
   const [isMotionPaused, setIsMotionPaused] = useState(false);
   const mainHeadingRef = useRef<HTMLHeadingElement>(null);
 
-  const { couple, dayOneEvents, dayTwoEvents, scheduleMeta } = WEDDING_DATA;
+  const { lang, tr } = useLanguage();
+  const { couple, scheduleMeta } = WEDDING_DATA;
+  const activeSide: InviteSide = selectedSide ?? 'vasu';
+  const schedule = getSideSchedule(activeSide);
+  const hasDayOne = schedule.dayOneEvents.length > 0;
+  const hasDayTwo = schedule.dayTwoEvents.length > 0;
+  const isBrideFirst = activeSide === 'riddhi';
+  const allSideCeremonies = [...schedule.dayOneEvents, ...schedule.dayTwoEvents];
 
   useEffect(() => {
-    const handlePopState = () => setPathname(window.location.pathname);
+    const handlePopState = () => {
+      const nextPath = window.location.pathname;
+      setPathname(nextPath);
+      setSelectedSide(getInviteSideFromPath(nextPath));
+    };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const handleSelectSide = useCallback((side: InviteSide) => {
+    const nextPath = `/${side}${window.location.search}`;
+    window.history.pushState({}, '', nextPath);
+    setPathname(`/${side}`);
+    setSelectedSide(side);
   }, []);
 
   const handleRevealStart = useCallback(() => {
@@ -60,27 +76,43 @@ export function App() {
   const handleReturnHome = useCallback(() => {
     window.history.pushState({}, '', '/');
     setPathname('/');
+    setSelectedSide(null);
   }, []);
 
-  if (!isKnownRoute(pathname)) {
+  if (!isKnownInviteRoute(pathname)) {
     return <NotFoundPage onReturnHome={handleReturnHome} />;
   }
+
+  const groomFull = translateDataText(couple.groom.fullName, lang);
+  const brideFull = translateDataText(couple.bride.fullName, lang);
+  const groomParents = translateDataText(couple.groom.parents, lang);
+  const brideParents = translateDataText(couple.bride.parents, lang);
 
   return (
     <>
       {isEntranceOpen ? (
         <FloralEntrance
+          selectedSide={selectedSide}
+          displayDates={schedule.displayDates}
+          onSelectSide={handleSelectSide}
           onRevealStart={handleRevealStart}
           onOpenComplete={handleEntranceComplete}
         />
       ) : null}
 
-      <StoryProgressTracker visible={!isEntranceOpen} />
+      <StoryProgressTracker
+        visible={!isEntranceOpen}
+        hasDayOne={hasDayOne}
+        hasDayTwo={hasDayTwo}
+      />
 
       <PageShell
         inert={isEntranceOpen}
         header={
           <TopBar
+            isBrideFirst={isBrideFirst}
+            hasDayOne={hasDayOne}
+            hasDayTwo={hasDayTwo}
             isMotionPaused={isMotionPaused}
             onToggleMotion={() => setIsMotionPaused((prev) => !prev)}
             onReplayEntrance={() => {
@@ -92,11 +124,15 @@ export function App() {
         footer={
           <footer className="border-t border-wine-700/10 bg-ivory-200/55 px-4 py-8 text-center text-xs text-wine-800/85">
             <p className="font-display text-base font-semibold text-wine-950">
-              {couple.groom.fullName} &amp; {couple.bride.fullName} · {scheduleMeta.displayDates}
+              {isBrideFirst ? `${brideFull} & ${groomFull}` : `${groomFull} & ${brideFull}`} ·{' '}
+              {translateDataText(schedule.displayDates, lang)}
             </p>
             <p className="mt-1">
-              With love from {couple.groom.parents} &amp; {couple.bride.parents} ·{' '}
-              {scheduleMeta.fullLocation}
+              {tr('With love from', 'સ્નેહસભર આમંત્રણ:')}{' '}
+              {isBrideFirst
+                ? `${brideParents} & ${groomParents}`
+                : `${groomParents} & ${brideParents}`}{' '}
+              · {translateDataText(scheduleMeta.fullLocation, lang)}
             </p>
           </footer>
         }
@@ -105,37 +141,63 @@ export function App() {
           headingRef={mainHeadingRef}
           isMotionPaused={isMotionPaused}
           isHeroRevealed={isHeroRevealed}
+          side={activeSide}
+          displayDates={schedule.displayDates}
+          countdownStartIso={schedule.countdownStartIso}
+          calendarDates={schedule.calendarDates}
         />
 
-        <CelebrationDaySection
-          sectionId="day-one"
-          dayNumber={1}
-          dateDisplay="15 February 2027"
-          dayOfWeek="Monday"
-          city={scheduleMeta.fullLocation}
-          events={dayOneEvents}
-          theme="garden"
+        {hasDayOne ? (
+          <CelebrationDaySection
+            sectionId="day-one"
+            dayNumber={1}
+            dateDisplay="15 February 2027"
+            dayOfWeek="Monday"
+            city={scheduleMeta.fullLocation}
+            badgeLabel={
+              activeSide === 'vasu-sangeet'
+                ? 'Reception & Sangeet · 15 February 2027'
+                : undefined
+            }
+            headingLabel={activeSide === 'vasu-sangeet' ? '15 February 2027' : undefined}
+            events={schedule.dayOneEvents}
+            theme="garden"
+            isMotionPaused={isMotionPaused}
+          />
+        ) : null}
+
+        {hasDayTwo ? (
+          <CelebrationDaySection
+            sectionId="day-two"
+            dayNumber={2}
+            dateDisplay="16 February 2027"
+            dayOfWeek="Tuesday"
+            city={scheduleMeta.fullLocation}
+            badgeLabel={hasDayOne ? undefined : 'Wedding Celebration · 16 February 2027'}
+            headingLabel={hasDayOne ? undefined : '16 February 2027'}
+            events={schedule.dayTwoEvents}
+            theme="festive"
+            isMotionPaused={isMotionPaused}
+          />
+        ) : null}
+
+        <VenueSection isMotionPaused={isMotionPaused} venues={schedule.venues} />
+
+        <FamilyRsvpSection
+          key={schedule.side}
           isMotionPaused={isMotionPaused}
+          side={schedule.side}
+          displayDates={schedule.displayDates}
+          ceremonies={allSideCeremonies}
         />
-
-        <CelebrationDaySection
-          sectionId="day-two"
-          dayNumber={2}
-          dateDisplay="16 February 2027"
-          dayOfWeek="Tuesday"
-          city={scheduleMeta.fullLocation}
-          events={dayTwoEvents}
-          theme="festive"
-          isMotionPaused={isMotionPaused}
-        />
-
-        <VenueSection isMotionPaused={isMotionPaused} />
-
-        <FamilyRsvpSection isMotionPaused={isMotionPaused} />
 
         <WeddingFinaleSection
           isMotionPaused={isMotionPaused}
-          onReplayEntrance={() => setIsEntranceOpen(true)}
+          isBrideFirst={isBrideFirst}
+          onReplayEntrance={() => {
+            setIsHeroRevealed(false);
+            setIsEntranceOpen(true);
+          }}
         />
       </PageShell>
     </>

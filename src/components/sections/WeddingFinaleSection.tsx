@@ -13,12 +13,14 @@ import { BotanicalCorner } from '@/components/florals/BotanicalCorner';
 import { MandapCanopy } from '@/components/florals/MandapCanopy';
 import { SectionContainer } from '@/components/layout/SectionContainer';
 import { VRMonogram } from '@/components/ui/VRMonogram';
+import { translateDataText, useLanguage } from '@/context/LanguageContext';
 import { WEDDING_DATA } from '@/data/wedding';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { FLORAL_MOTION, gsap, useGSAP } from '@/lib/gsap';
 
 interface WeddingFinaleSectionProps {
   isMotionPaused: boolean;
+  isBrideFirst?: boolean;
   onReplayEntrance: () => void;
 }
 
@@ -49,9 +51,11 @@ const MANDAP_DIYAS = [
  */
 export function WeddingFinaleSection({
   isMotionPaused,
+  isBrideFirst = false,
   onReplayEntrance,
 }: WeddingFinaleSectionProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const { lang, tr } = useLanguage();
   const [diyaCount, setDiyaCount] = useState(0);
   const [copiedHashtag, setCopiedHashtag] = useState(false);
 
@@ -60,6 +64,9 @@ export function WeddingFinaleSection({
 
   const { couple } = WEDDING_DATA;
   const shouldAnimate = !prefersReducedMotion && !isMotionPaused;
+  const pairNames = isBrideFirst
+    ? `${translateDataText(couple.bride.firstName, lang)} & ${translateDataText(couple.groom.firstName, lang)}`
+    : `${translateDataText(couple.groom.firstName, lang)} & ${translateDataText(couple.bride.firstName, lang)}`;
 
   useGSAP(
     () => {
@@ -159,15 +166,18 @@ export function WeddingFinaleSection({
         <div className="relative z-10 flex flex-col items-center text-center">
           <span className="finale-reveal inline-flex items-center gap-1.5 rounded-full bg-marigold-100 px-3.5 py-1 text-xs font-semibold tracking-wider text-wine-900 uppercase">
             <Sparkles className="h-3.5 w-3.5 text-marigold-500" aria-hidden="true" />
-            Shubh Vivah · Forever Begins
+            {tr('Shubh Vivah · Forever Begins', 'શુભ વિવાહ · નવજીવનની શુભ શરૂઆત')}
           </span>
 
           <h2 className="finale-reveal mt-3 font-display text-3xl font-semibold text-wine-950 sm:text-5xl">
-            Under the Wedding Mandap
+            {tr('Under the Wedding Mandap', 'લગ્ન મંડપ નીચે')}
           </h2>
 
           <p className="finale-reveal mt-2 max-w-xl text-sm text-wine-800/85">
-            We cannot wait to celebrate every ritual, dance, and blessing with you in Surat.
+            {tr(
+              'We cannot wait to celebrate every ritual, dance, and blessing with you in Surat.',
+              'સુરત ખાતે દરેક શુભ વિધિ, સંગીત અને આશીર્વાદ સાથે ઉજવણી કરવા અમે આતુર છીએ.',
+            )}
           </p>
 
           {/* Mandap Scene Stage */}
@@ -239,21 +249,23 @@ export function WeddingFinaleSection({
               className="inline-flex min-h-[48px] items-center gap-2.5 rounded-full border border-marigold-400/80 bg-wine-700 px-6 py-2.5 text-sm font-semibold text-ivory-50 shadow-card transition-colors hover:bg-wine-800"
             >
               <Flame className="h-4 w-4 text-marigold-300" aria-hidden="true" />
-              <span>Light a Diya &amp; Send Blessings</span>
+              <span>{tr('Light a Diya & Send Blessings', 'દીવો પ્રગટાવો અને આશીર્વાદ આપો')}</span>
               <HeartHandshake className="h-4 w-4 text-blush-200" aria-hidden="true" />
             </button>
 
             <p aria-live="polite" className="min-h-[1.25rem] text-xs font-medium text-sage-600">
               {diyaCount > 0
-                ? 'Your Ashirwad Diya & Blessings are glowing for Vasu & Riddhi — thank you!'
-                : 'Light an Ashirwad diya and send your blessings to Vasu & Riddhi'}
+                ? `${tr('Your Ashirwad Diya & Blessings are glowing for', 'તમારો આશીર્વાદ દીવો અને શુભેચ્છાઓ પ્રકાશી રહી છે:')} ${pairNames}`
+                : `${tr('Light an Ashirwad diya and send your blessings to', 'શુભ આશીર્વાદ દીવો પ્રગટાવો:')} ${pairNames}`}
             </p>
           </div>
 
           {/* Keepsake Monogram & Hashtag Copy */}
           <div className="finale-reveal mt-8 flex flex-col items-center gap-3 border-t border-wine-700/15 pt-7">
             <VRMonogram className="h-12 w-12 rounded-full shadow-sm" />
-            <p className="font-script text-3xl text-wine-700">{couple.themeTitle}</p>
+            <p className="font-script text-3xl text-wine-700">
+              {translateDataText(couple.themeTitle, lang)}
+            </p>
 
             <div className="flex flex-wrap items-center justify-center gap-2.5">
               <button
@@ -264,12 +276,16 @@ export function WeddingFinaleSection({
                 {copiedHashtag ? (
                   <>
                     <Check className="h-3.5 w-3.5 text-sage-600" aria-hidden="true" />
-                    <span>Copied {couple.hashtag}</span>
+                    <span>
+                      {tr('Copied', 'કોપી થયું')} {couple.hashtag}
+                    </span>
                   </>
                 ) : (
                   <>
                     <Copy className="h-3.5 w-3.5 text-wine-700" aria-hidden="true" />
-                    <span>Share {couple.hashtag}</span>
+                    <span>
+                      {tr('Share', 'શેર કરો')} {couple.hashtag}
+                    </span>
                   </>
                 )}
               </button>
@@ -280,7 +296,7 @@ export function WeddingFinaleSection({
                 className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-wine-700/20 bg-ivory-50 px-4 py-2 text-xs font-medium text-wine-800 transition-colors hover:bg-blush-50"
               >
                 <RotateCcw className="h-3.5 w-3.5 text-wine-700" aria-hidden="true" />
-                <span>Replay Envelope</span>
+                <span>{tr('Replay Envelope', 'પરબીડિયું ફરી જુઓ')}</span>
               </button>
 
               <a
@@ -288,7 +304,7 @@ export function WeddingFinaleSection({
                 className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-wine-700/20 bg-ivory-50 px-4 py-2 text-xs font-medium text-wine-800 transition-colors hover:bg-blush-50"
               >
                 <ArrowUp className="h-3.5 w-3.5 text-wine-700" aria-hidden="true" />
-                <span>Back to Top</span>
+                <span>{tr('Back to Top', 'ઉપર જાઓ')}</span>
               </a>
             </div>
           </div>

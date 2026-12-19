@@ -1,5 +1,5 @@
 import type { CharacterAssetManifest } from '@/types/character';
-import type { WeddingData } from '@/types/wedding';
+import type { InviteSide, SideScheduleConfig, WeddingData } from '@/types/wedding';
 
 /**
  * Centralised wedding data source containing all confirmed details
@@ -15,7 +15,7 @@ export const WEDDING_DATA: WeddingData = {
     bride: {
       firstName: 'Riddhi',
       fullName: 'Riddhi Rana',
-      parents: 'Smt. Dimple & Shri. Satish Rana',
+      parents: 'Smt. Asha & Shri. Satish Rana',
     },
     hashtag: '#VasuWedsRiddhi',
     themeTitle: 'Blooming Together',
@@ -144,6 +144,31 @@ export const WEDDING_DATA: WeddingData = {
       highlights: ['Royal Varghodo Procession', 'Sacred Hast Melap', 'Wedding Blessings'],
     },
   ],
+  riddhiDayTwoEvents: [
+    {
+      id: 'riddhi-hast-melap',
+      day: 2,
+      name: 'Hast Melap (Marriage Ceremony)',
+      dateLabel: 'Tuesday, 16 February 2027',
+      timeLabel: '8:00 PM Onwards',
+      venueName: 'Khambhati Wadi, Surat',
+      googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=Khambhati+Wadi+Surat',
+      dressCodeSummary: 'Royal Traditional Attire — Crimson, Ivory & Antique Gold',
+      attireLook: 'indian-traditional',
+      gentlemanOptions: [
+        { name: 'Ivory & Antique Gold', hex: '#FAF5EB', accentHex: '#D9860B' },
+      ],
+      ladyOptions: [
+        { name: 'Crimson & Gold', hex: '#9E1B32', accentHex: '#F4A922' },
+      ],
+      defaultGentlemanIndex: 0,
+      defaultLadyIndex: 0,
+      illustrationSrc: '/assets/ceremonies/varghodo-varmala.jpg',
+      illustrationAlt: 'Watercolour illustration of Vasu and Riddhi beneath a marigold mandap for the Hast Melap Marriage Ceremony',
+      highlightTag: 'Sacred Union',
+      highlights: ['Sacred Hast Melap', 'Wedding Blessings'],
+    },
+  ],
   venues: [
     {
       id: 'shree-party-plot',
@@ -166,6 +191,18 @@ export const WEDDING_DATA: WeddingData = {
       embedQuery: 'Khambhati+Wadi+Surat',
     },
   ],
+  riddhiVenues: [
+    {
+      id: 'khambhati-wadi-riddhi',
+      dayLabel: 'Tuesday, 16 February 2027',
+      ceremoniesLabel: 'Hast Melap (Marriage Ceremony) · 8:00 PM Onwards',
+      name: 'Khambhati Wadi, Surat',
+      addressLines: ['Khambhati Wadi', 'Surat, Gujarat, India'],
+      city: 'Surat, Gujarat, India',
+      googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=Khambhati+Wadi+Surat',
+      embedQuery: 'Khambhati+Wadi+Surat',
+    },
+  ],
   sections: [
     { id: 'entrance', order: 1, label: 'Animated Floral Entrance', status: 'complete' },
     { id: 'hero', order: 2, label: 'Hero — Vasu & Riddhi', status: 'complete' },
@@ -176,6 +213,56 @@ export const WEDDING_DATA: WeddingData = {
     { id: 'finale', order: 7, label: 'Animated Wedding Finale', status: 'complete' },
   ],
 };
+
+/**
+ * Returns the side-specific schedule, dates, countdown target, and venues
+ * for either Vasu's side (`/vasu`) or Riddhi's side (`/riddhi`).
+ */
+export function getSideSchedule(side: InviteSide): SideScheduleConfig {
+  if (side === 'riddhi') {
+    return {
+      side: 'riddhi',
+      displayDates: '16 February 2027',
+      countdownStartIso: '2027-02-16T20:00:00+05:30',
+      calendarDates: '20270216/20270217',
+      dayOneEvents: [],
+      dayTwoEvents: WEDDING_DATA.riddhiDayTwoEvents,
+      venues: WEDDING_DATA.riddhiVenues,
+    };
+  }
+
+  if (side === 'vasu-sangeet') {
+    const sangeetEvent = WEDDING_DATA.dayOneEvents[2];
+    const shreePlot = WEDDING_DATA.venues[0];
+    return {
+      side: 'vasu-sangeet',
+      displayDates: '15 February 2027',
+      countdownStartIso: '2027-02-15T19:30:00+05:30',
+      calendarDates: '20270215/20270216',
+      dayOneEvents: sangeetEvent ? [sangeetEvent] : [],
+      dayTwoEvents: [],
+      venues: shreePlot
+        ? [
+            {
+              ...shreePlot,
+              dayLabel: 'Monday, 15 February 2027',
+              ceremoniesLabel: 'Reception & Sangeet · 7:30 PM Onwards',
+            },
+          ]
+        : [],
+    };
+  }
+
+  return {
+    side: 'vasu',
+    displayDates: WEDDING_DATA.scheduleMeta.displayDates,
+    countdownStartIso: '2027-02-15T09:00:00+05:30',
+    calendarDates: '20270215/20270217',
+    dayOneEvents: WEDDING_DATA.dayOneEvents,
+    dayTwoEvents: WEDDING_DATA.dayTwoEvents,
+    venues: WEDDING_DATA.venues,
+  };
+}
 
 /**
  * Separate illustrated character asset registry preserving distinct

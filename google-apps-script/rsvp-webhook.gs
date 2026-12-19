@@ -25,6 +25,7 @@ function doPost(e) {
     if (sheet.getLastRow() === 0) {
       sheet.appendRow([
         'Submitted At',
+        'Side',
         'Guest Name',
         'Phone / WhatsApp',
         'Attendance',
@@ -33,7 +34,7 @@ function doPost(e) {
         'Wishes / Blessings',
         'Source',
       ]);
-      sheet.getRange(1, 1, 1, 8).setFontWeight('bold');
+      sheet.getRange(1, 1, 1, 9).setFontWeight('bold');
       sheet.setFrozenRows(1);
     }
 
@@ -42,6 +43,7 @@ function doPost(e) {
 
     sheet.appendRow([
       data.submittedAt || new Date().toISOString(),
+      data.side || '',
       data.guestName || '',
       data.phone || '',
       data.attendance || '',

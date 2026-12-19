@@ -6,12 +6,56 @@ import { BotanicalCorner } from '@/components/florals/BotanicalCorner';
 import { LotusStemDivider } from '@/components/florals/LotusStemDivider';
 import { SectionContainer } from '@/components/layout/SectionContainer';
 import { VRMonogram } from '@/components/ui/VRMonogram';
+import { translateDataText, useLanguage } from '@/context/LanguageContext';
 import { WEDDING_DATA } from '@/data/wedding';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { FLORAL_MOTION, gsap, useGSAP } from '@/lib/gsap';
 import { getInvitedGuestName } from '@/lib/guestInvite';
 
-const WEDDING_START_MS = new Date('2027-02-15T09:00:00+05:30').getTime();
+interface CountdownParts {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+  isLive: boolean;
+}
+
+function getCountdownParts(targetMs: number): CountdownParts {
+  const diff = targetMs - Date.now();
+  if (diff <= 0) {
+    return { days: 0, hours: 0, minutes: 0, seconds: 0, isLive: true };
+  }
+  const totalSeconds = Math.floor(diff / 1000);
+  return {
+    days: Math.floor(totalSeconds / 86400),
+    hours: Math.floor((totalSeconds % 86400) / 3600),
+    minutes: Math.floor((totalSeconds % 3600) / 60),
+    seconds: totalSeconds % 60,
+    isLive: false,
+  };
+}
+
+import type { InviteSide } from '@/types/wedding';
+
+function buildGoogleCalendarUrl(
+  calendarDates: string,
+  displayDates: string,
+  side: InviteSide,
+): string {
+  const coupleHeading = side === 'riddhi' ? 'Riddhi Weds Vasu' : 'Vasu Weds Riddhi';
+  const coupleNames =
+    side === 'riddhi' ? 'Riddhi Rana & Vasu Pastagia' : 'Vasu Pastagia & Riddhi Rana';
+  return (
+    'https://calendar.google.com/calendar/render?' +
+    new URLSearchParams({
+      action: 'TEMPLATE',
+      text: `${coupleHeading} — Wedding Celebrations`,
+      dates: calendarDates,
+      location: 'Surat, Gujarat, India',
+      details: `Join us to celebrate the wedding of ${coupleNames} on ${displayDates} in Surat, Gujarat. #VasuWedsRiddhi`,
+    }).toString()
+  );
+}
 
 const HERO_PETALS = [
   { id: 1, left: '14%', color: '#F4A922', size: 15 },
@@ -28,44 +72,14 @@ const HERO_PETALS = [
   { id: 12, left: '51%', color: '#F6D6DE', size: 15 },
 ] as const;
 
-interface CountdownParts {
-  days: number;
-  hours: number;
-  minutes: number;
-  seconds: number;
-  isLive: boolean;
-}
-
-function getCountdownParts(): CountdownParts {
-  const diff = WEDDING_START_MS - Date.now();
-  if (diff <= 0) {
-    return { days: 0, hours: 0, minutes: 0, seconds: 0, isLive: true };
-  }
-  const totalSeconds = Math.floor(diff / 1000);
-  return {
-    days: Math.floor(totalSeconds / 86400),
-    hours: Math.floor((totalSeconds % 86400) / 3600),
-    minutes: Math.floor((totalSeconds % 3600) / 60),
-    seconds: totalSeconds % 60,
-    isLive: false,
-  };
-}
-
-const GOOGLE_CALENDAR_URL =
-  'https://calendar.google.com/calendar/render?' +
-  new URLSearchParams({
-    action: 'TEMPLATE',
-    text: 'Vasu Weds Riddhi — Wedding Celebrations',
-    dates: '20270215/20270217',
-    location: 'Surat, Gujarat, India',
-    details:
-      'Join us to celebrate the wedding of Vasu Pastagia & Riddhi Rana on 15–16 February 2027 in Surat, Gujarat. #VasuWedsRiddhi',
-  }).toString();
-
 interface HeroSectionProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
   isMotionPaused: boolean;
   isHeroRevealed: boolean;
+  side: InviteSide;
+  displayDates: string;
+  countdownStartIso: string;
+  calendarDates: string;
 }
 
 /**
@@ -77,24 +91,38 @@ export function HeroSection({
   headingRef,
   isMotionPaused,
   isHeroRevealed,
+  side,
+  displayDates,
+  countdownStartIso,
+  calendarDates,
 }: HeroSectionProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const [waveTrigger, setWaveTrigger] = useState(0);
   const [hasWavedBack, setHasWavedBack] = useState(false);
-  const [countdown, setCountdown] = useState<CountdownParts>(() => getCountdownParts());
+  const targetMs = new Date(countdownStartIso).getTime();
+  const [countdown, setCountdown] = useState<CountdownParts>(() => getCountdownParts(targetMs));
+  const { lang, tr } = useLanguage();
+  const { couple, scheduleMeta } = WEDDING_DATA;
+  const isBrideFirst = side === 'riddhi';
+
+  const groomFirst = translateDataText(couple.groom.firstName, lang);
+  const brideFirst = translateDataText(couple.bride.firstName, lang);
+  const groomParents = translateDataText(couple.groom.parents, lang);
+  const brideParents = translateDataText(couple.bride.parents, lang);
+  const pairLabel = isBrideFirst ? `${brideFirst} & ${groomFirst}` : `${groomFirst} & ${brideFirst}`;
 
   const heroScopeRef = useRef<HTMLDivElement>(null);
   const burstRef = useRef<HTMLDivElement>(null);
   const petalLayerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    setCountdown(getCountdownParts(targetMs));
     const timer = window.setInterval(() => {
-      setCountdown(getCountdownParts());
+      setCountdown(getCountdownParts(targetMs));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [targetMs]);
 
-  const { couple, scheduleMeta } = WEDDING_DATA;
   const guestName = getInvitedGuestName();
   const shouldAnimate = !prefersReducedMotion && !isMotionPaused;
 
@@ -239,17 +267,19 @@ export function HeroSection({
             </div>
 
             <p className="hero-stagger mt-3 font-script text-3xl text-wine-700 sm:text-4xl">
-              {couple.themeTitle}
+              {translateDataText(couple.themeTitle, lang)}
             </p>
 
             <p className="hero-stagger mt-1 text-xs font-semibold tracking-[0.22em] text-sage-600 uppercase">
-              With the Blessings of Our Families
+              {tr('With the Blessings of Our Families', 'અમારા પરિવારોના શુભ આશીર્વાદ સાથે')}
             </p>
 
             {guestName ? (
               <p className="hero-stagger mt-3 inline-flex items-center gap-2 rounded-full border border-marigold-400/55 bg-blush-100/80 px-4 py-1.5 text-xs font-semibold text-wine-950 sm:text-sm">
                 <Sparkles className="h-3.5 w-3.5 text-marigold-500" aria-hidden="true" />
-                <span>Sneh Amantran · {guestName}</span>
+                <span>
+                  {tr('Sneh Amantran', 'સસ્નેહ આમંત્રણ')} · {guestName}
+                </span>
               </p>
             ) : null}
 
@@ -289,12 +319,21 @@ export function HeroSection({
               {/* Paired Character Silhouettes Grounded on One Baseline */}
               <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-0 sm:gap-3">
                 <div className="flex h-[210px] items-end justify-center sm:h-[320px]">
-                  <VasuCharacter
-                    state="waving"
-                    paused={isMotionPaused}
-                    waveTrigger={waveTrigger}
-                    className="h-[210px] sm:h-[320px]"
-                  />
+                  {isBrideFirst ? (
+                    <RiddhiCharacter
+                      state="waving"
+                      paused={isMotionPaused}
+                      waveTrigger={waveTrigger}
+                      className="h-[185px] -scale-x-100 sm:h-[282px]"
+                    />
+                  ) : (
+                    <VasuCharacter
+                      state="waving"
+                      paused={isMotionPaused}
+                      waveTrigger={waveTrigger}
+                      className="h-[210px] sm:h-[320px]"
+                    />
+                  )}
                 </div>
 
                 <div aria-hidden="true" className="flex items-end justify-center">
@@ -302,12 +341,21 @@ export function HeroSection({
                 </div>
 
                 <div className="flex h-[210px] items-end justify-center sm:h-[320px]">
-                  <RiddhiCharacter
-                    state="waving"
-                    paused={isMotionPaused}
-                    waveTrigger={waveTrigger}
-                    className="h-[185px] sm:h-[282px]"
-                  />
+                  {isBrideFirst ? (
+                    <VasuCharacter
+                      state="waving"
+                      paused={isMotionPaused}
+                      waveTrigger={waveTrigger}
+                      className="h-[210px] -scale-x-100 sm:h-[320px]"
+                    />
+                  ) : (
+                    <RiddhiCharacter
+                      state="waving"
+                      paused={isMotionPaused}
+                      waveTrigger={waveTrigger}
+                      className="h-[185px] sm:h-[282px]"
+                    />
+                  )}
                 </div>
               </div>
 
@@ -325,26 +373,30 @@ export function HeroSection({
                 className="mt-3 grid grid-cols-[1fr_auto_1fr] items-baseline gap-1 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine-700 sm:gap-4"
               >
                 <span className="font-display text-3xl font-semibold tracking-tight text-wine-950 sm:text-4xl lg:text-[2.75rem]">
-                  {couple.groom.firstName}
+                  {isBrideFirst ? brideFirst : groomFirst}
                 </span>
 
                 <span className="font-script text-2xl text-marigold-500 sm:text-4xl">&amp;</span>
 
                 <span className="font-display text-3xl font-semibold tracking-tight text-wine-950 sm:text-4xl lg:text-[2.75rem]">
-                  {couple.bride.firstName}
+                  {isBrideFirst ? groomFirst : brideFirst}
                 </span>
               </h1>
 
               {/* Parent Blessings Anchored Under Each Respective Name */}
               <div className="mt-1.5 grid grid-cols-[1fr_auto_1fr] items-start gap-1 text-xs leading-snug text-wine-muted sm:gap-4">
                 <p>
-                  <span className="block text-sage-600">Son of</span>
-                  {couple.groom.parents}
+                  <span className="block text-sage-600">
+                    {isBrideFirst ? tr('Daughter of', 'સુપુત્રી') : tr('Son of', 'સુપુત્ર')}
+                  </span>
+                  {isBrideFirst ? brideParents : groomParents}
                 </p>
                 <span aria-hidden="true" className="w-4 sm:w-8" />
                 <p>
-                  <span className="block text-sage-600">Daughter of</span>
-                  {couple.bride.parents}
+                  <span className="block text-sage-600">
+                    {isBrideFirst ? tr('Son of', 'સુપુત્ર') : tr('Daughter of', 'સુપુત્રી')}
+                  </span>
+                  {isBrideFirst ? groomParents : brideParents}
                 </p>
               </div>
 
@@ -356,13 +408,15 @@ export function HeroSection({
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-marigold-400/75 bg-wine-700 px-5 py-2 text-xs font-semibold tracking-wide text-ivory-50 shadow-sm transition-colors hover:bg-wine-800 sm:text-sm"
                 >
                   <Hand className="h-4 w-4 text-marigold-300" aria-hidden="true" />
-                  <span>Wave Back to Vasu &amp; Riddhi</span>
+                  <span>
+                    {tr('Wave Back to', 'શુભેચ્છા પાઠવો:')} {pairLabel}
+                  </span>
                 </button>
 
                 <p aria-live="polite" className="min-h-[1rem] text-xs font-medium text-sage-600">
                   {hasWavedBack
-                    ? 'Vasu & Riddhi are delighted to welcome you!'
-                    : 'Say hello to the bride and groom'}
+                    ? `${pairLabel} ${tr('are delighted to welcome you!', 'આપનું હાર્દિક સ્વાગત કરે છે!')}`
+                    : tr('Say hello to the bride and groom', 'વર-વધૂને પ્રેમપૂર્વક સ્વાગત કરો')}
                 </p>
               </div>
             </div>
@@ -371,18 +425,18 @@ export function HeroSection({
             <div className="hero-stagger mt-5 flex flex-col items-center gap-3">
               {countdown.isLive ? (
                 <p className="rounded-full bg-marigold-100 px-4 py-1.5 text-xs font-semibold tracking-wider text-wine-900 uppercase">
-                  Celebrations Have Begun!
+                  {tr('Celebrations Have Begun!', 'શુભ પ્રસંગોની શરૂઆત થઈ ગઈ છે!')}
                 </p>
               ) : (
                 <div
-                  aria-label="Countdown to 15 February 2027"
+                  aria-label="Countdown to celebration"
                   className="grid w-full max-w-xs grid-cols-4 gap-1.5 sm:max-w-sm sm:gap-3"
                 >
                   {[
-                    { label: 'Days', value: countdown.days },
-                    { label: 'Hours', value: countdown.hours },
-                    { label: 'Mins', value: countdown.minutes },
-                    { label: 'Secs', value: countdown.seconds },
+                    { label: tr('Days', 'દિવસ'), value: countdown.days },
+                    { label: tr('Hours', 'કલાક'), value: countdown.hours },
+                    { label: tr('Mins', 'મિનિટ'), value: countdown.minutes },
+                    { label: tr('Secs', 'સેકન્ડ'), value: countdown.seconds },
                   ].map((unit) => (
                     <div
                       key={unit.label}
@@ -400,13 +454,13 @@ export function HeroSection({
               )}
 
               <a
-                href={GOOGLE_CALENDAR_URL}
+                href={buildGoogleCalendarUrl(calendarDates, displayDates, side)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-sage-400/50 bg-ivory-50 px-4 py-1.5 text-xs font-semibold text-wine-900 transition-colors hover:bg-sage-100/70"
               >
                 <CalendarPlus className="h-3.5 w-3.5 text-sage-600" aria-hidden="true" />
-                <span>Save the Date</span>
+                <span>{tr('Save the Date', 'તારીખ સાચવો')}</span>
               </a>
             </div>
 
@@ -414,11 +468,11 @@ export function HeroSection({
             <div className="hero-stagger mt-5 flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-wine-900 sm:mt-6 sm:gap-3 sm:text-sm">
               <span className="inline-flex items-center gap-2 rounded-full bg-blush-100 px-3.5 py-1.5 sm:px-4 sm:py-2">
                 <CalendarHeart className="h-4 w-4 text-wine-700" aria-hidden="true" />
-                {scheduleMeta.displayDates}
+                {translateDataText(displayDates, lang)}
               </span>
               <span className="inline-flex items-center gap-2 rounded-full bg-sage-100 px-3.5 py-1.5 text-sage-600 sm:px-4 sm:py-2">
                 <MapPin className="h-4 w-4" aria-hidden="true" />
-                {scheduleMeta.fullLocation}
+                {translateDataText(scheduleMeta.fullLocation, lang)}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-marigold-100 px-3.5 py-1.5 text-wine-900 sm:px-4 sm:py-2">
                 <Sparkles className="h-3.5 w-3.5 text-marigold-500" aria-hidden="true" />

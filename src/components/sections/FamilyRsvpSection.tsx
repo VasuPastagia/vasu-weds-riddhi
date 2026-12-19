@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import {
   AlertCircle,
   CalendarCheck2,
@@ -13,14 +13,19 @@ import {
 import { CoupleScene } from '@/components/characters/CoupleScene';
 import { BotanicalCorner } from '@/components/florals/BotanicalCorner';
 import { SectionContainer } from '@/components/layout/SectionContainer';
+import { translateDataText, useLanguage } from '@/context/LanguageContext';
 import { WEDDING_DATA } from '@/data/wedding';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { FLORAL_MOTION, gsap, useGSAP } from '@/lib/gsap';
 import { getInvitedGuestName } from '@/lib/guestInvite';
 import { submitRsvpToGoogleSheet } from '@/lib/rsvpSheet';
+import type { CeremonyEvent, InviteSide } from '@/types/wedding';
 
 interface FamilyRsvpSectionProps {
   isMotionPaused: boolean;
+  side: InviteSide;
+  displayDates: string;
+  ceremonies: readonly CeremonyEvent[];
 }
 
 type AttendanceChoice = 'attending' | 'declining';
@@ -39,13 +44,13 @@ interface TouchedFields {
   phone: boolean;
 }
 
-const STORAGE_KEY = 'vasu-weds-riddhi:rsvp';
+function getStorageKey(side: InviteSide): string {
+  return `vasu-weds-riddhi:rsvp:${side}`;
+}
 
-const ALL_CEREMONIES = [...WEDDING_DATA.dayOneEvents, ...WEDDING_DATA.dayTwoEvents];
-
-function loadSavedRsvp(): RsvpFormState | null {
+function loadSavedRsvp(side: InviteSide): RsvpFormState | null {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(getStorageKey(side));
     if (!raw) return null;
     return JSON.parse(raw) as RsvpFormState;
   } catch {
@@ -69,14 +74,19 @@ function validatePhone(value: string): string | null {
  * Honors both Pastagia and Rana families, displays Vasu & Riddhi together,
  * and provides an accessible RSVP form with post-interaction validation.
  */
-export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
+export function FamilyRsvpSection({
+  isMotionPaused,
+  side,
+  displayDates,
+  ceremonies,
+}: FamilyRsvpSectionProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const uid = useId().replace(/:/g, '');
   const scopeRef = useRef<HTMLDivElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
   const phoneInputRef = useRef<HTMLInputElement>(null);
 
-  const savedInitial = typeof window !== 'undefined' ? loadSavedRsvp() : null;
+  const savedInitial = typeof window !== 'undefined' ? loadSavedRsvp(side) : null;
   const invitedGuestName = getInvitedGuestName();
 
   const [formState, setFormState] = useState<RsvpFormState>(
@@ -85,7 +95,7 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
       phone: '',
       attendance: 'attending',
       guestCount: 2,
-      selectedEventIds: ALL_CEREMONIES.map((ev) => ev.id),
+      selectedEventIds: ceremonies.map((ev) => ev.id),
       wishes: '',
     },
   );
@@ -96,8 +106,22 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
 
-  const { couple, scheduleMeta } = WEDDING_DATA;
+  useEffect(() => {
+    if (!savedInitial) {
+      setFormState((prev) => ({
+        ...prev,
+        selectedEventIds: ceremonies.map((ev) => ev.id),
+      }));
+    }
+  }, [side, ceremonies]);
+
+  const { couple } = WEDDING_DATA;
+  const { lang, tr } = useLanguage();
   const shouldAnimate = !prefersReducedMotion && !isMotionPaused;
+  const groomFirst = translateDataText(couple.groom.firstName, lang);
+  const brideFirst = translateDataText(couple.bride.firstName, lang);
+  const groomParents = translateDataText(couple.groom.parents, lang);
+  const brideParents = translateDataText(couple.bride.parents, lang);
 
   useGSAP(
     () => {
@@ -162,19 +186,25 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
 
     setIsSubmitting(true);
 
-    const selectedNames = ALL_CEREMONIES.filter((c) =>
-      formState.selectedEventIds.includes(c.id),
-    ).map((c) => c.name);
+    const selectedNames = ceremonies
+      .filter((c) => formState.selectedEventIds.includes(c.id))
+      .map((c) => c.name);
 
     const result = await submitRsvpToGoogleSheet({
       submittedAt: new Date().toISOString(),
+      side:
+        side === 'riddhi'
+          ? 'Riddhi'
+          : side === 'vasu-sangeet'
+            ? 'Vasu (Reception & Sangeet)'
+            : 'Vasu',
       guestName: formState.guestName.trim(),
       phone: formState.phone.trim(),
       attendance: formState.attendance,
       guestCount: formState.attendance === 'attending' ? formState.guestCount : 0,
       events: formState.attendance === 'attending' ? selectedNames.join(', ') : 'None',
       wishes: formState.wishes.trim(),
-      source: 'https://vasu-weds-riddhi.vercel.app/',
+      source: `https://vasu-weds-riddhi.vercel.app/${side}`,
     });
 
     setIsSubmitting(false);
@@ -190,7 +220,7 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
     }
 
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(formState));
+      window.localStorage.setItem(getStorageKey(side), JSON.stringify(formState));
     } catch {
       // Ignore storage quota errors gracefully
     }
@@ -204,9 +234,9 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
   };
 
   const buildSummaryText = () => {
-    const selectedNames = ALL_CEREMONIES.filter((c) =>
-      formState.selectedEventIds.includes(c.id),
-    ).map((c) => c.name);
+    const selectedNames = ceremonies
+      .filter((c) => formState.selectedEventIds.includes(c.id))
+      .map((c) => c.name);
 
     const lines = [
       `RSVP — ${couple.groom.firstName} & ${couple.bride.firstName} (${couple.hashtag})`,
@@ -275,45 +305,76 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
           <div className="rsvp-reveal flex flex-col items-center text-center lg:col-span-5">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-blush-100 px-3.5 py-1 text-xs font-semibold tracking-wider text-wine-800 uppercase">
               <Sparkles className="h-3.5 w-3.5 text-wine-700" aria-hidden="true" />
-              Warm Family Invitation
+              {tr('Warm Family Invitation', 'પરિવાર તરફથી સ્નેહ આમંત્રણ')}
             </span>
 
             <h2
               id="rsvp-heading"
               className="mt-3 font-display text-3xl font-semibold text-wine-950 sm:text-4xl"
             >
-              Join Us in Surat
+              {tr('Join Us in Surat', 'સુરત ખાતે પધારવા આમંત્રણ')}
             </h2>
 
             <p className="mt-2.5 text-sm leading-relaxed text-wine-800/90">
-              Together with their loving families,{' '}
-              <span className="font-semibold text-wine-950">{couple.groom.firstName}</span> &amp;{' '}
-              <span className="font-semibold text-wine-950">{couple.bride.firstName}</span>{' '}
-              cordially invite you to grace their celebrations on{' '}
+              {tr('Together with their loving families,', 'અમારા પરિવારો સાથે,')}{' '}
+              <span className="font-semibold text-wine-950">
+                {side === 'riddhi' ? brideFirst : groomFirst}
+              </span>{' '}
+              &amp;{' '}
+              <span className="font-semibold text-wine-950">
+                {side === 'riddhi' ? groomFirst : brideFirst}
+              </span>{' '}
+              {tr(
+                'cordially invite you to grace their celebrations on',
+                'આપને શુભ પ્રસંગોમાં પધારવા હાર્દિક આમંત્રણ પાઠવે છે — તારીખ:',
+              )}{' '}
               <span className="whitespace-nowrap font-medium text-wine-950">
-                {scheduleMeta.displayDates}
+                {translateDataText(displayDates, lang)}
               </span>
               .
             </p>
 
-            {/* Both Families Honored Side-by-Side */}
+            {/* Both Families Honored (Bride's Family First on Riddhi's Side) */}
             <div className="mt-5 grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
-              <div className="rounded-2xl border border-wine-700/15 bg-ivory-50/90 px-4 py-3">
-                <p className="text-xs font-semibold tracking-wider text-sage-600 uppercase">
-                  Pastagia Family
-                </p>
-                <p className="mt-0.5 font-display text-lg font-semibold text-wine-950">
-                  {couple.groom.parents}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-wine-700/15 bg-ivory-50/90 px-4 py-3">
-                <p className="text-xs font-semibold tracking-wider text-sage-600 uppercase">
-                  Rana Family
-                </p>
-                <p className="mt-0.5 font-display text-lg font-semibold text-wine-950">
-                  {couple.bride.parents}
-                </p>
-              </div>
+              {side === 'riddhi' ? (
+                <>
+                  <div className="rounded-2xl border border-wine-700/15 bg-ivory-50/90 px-4 py-3">
+                    <p className="text-xs font-semibold tracking-wider text-sage-600 uppercase">
+                      {tr('Rana Family', 'રાણા પરિવાર')}
+                    </p>
+                    <p className="mt-0.5 font-display text-lg font-semibold text-wine-950">
+                      {brideParents}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-wine-700/15 bg-ivory-50/90 px-4 py-3">
+                    <p className="text-xs font-semibold tracking-wider text-sage-600 uppercase">
+                      {tr('Pastagia Family', 'પાસ્તાગીયા પરિવાર')}
+                    </p>
+                    <p className="mt-0.5 font-display text-lg font-semibold text-wine-950">
+                      {groomParents}
+                    </p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="rounded-2xl border border-wine-700/15 bg-ivory-50/90 px-4 py-3">
+                    <p className="text-xs font-semibold tracking-wider text-sage-600 uppercase">
+                      {tr('Pastagia Family', 'પાસ્તાગીયા પરિવાર')}
+                    </p>
+                    <p className="mt-0.5 font-display text-lg font-semibold text-wine-950">
+                      {groomParents}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-wine-700/15 bg-ivory-50/90 px-4 py-3">
+                    <p className="text-xs font-semibold tracking-wider text-sage-600 uppercase">
+                      {tr('Rana Family', 'રાણા પરિવાર')}
+                    </p>
+                    <p className="mt-0.5 font-display text-lg font-semibold text-wine-950">
+                      {brideParents}
+                    </p>
+                  </div>
+                </>
+              )}
             </div>
 
             {/* Couple Holding Hands Portrait */}
@@ -374,9 +435,9 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
                     <div>
                       <dt className="font-medium text-wine-700">Celebrations Attending</dt>
                       <dd className="mt-1 flex flex-wrap gap-1.5">
-                        {ALL_CEREMONIES.filter((c) =>
-                          formState.selectedEventIds.includes(c.id),
-                        ).map((c) => (
+                        {ceremonies
+                          .filter((c) => formState.selectedEventIds.includes(c.id))
+                          .map((c) => (
                           <span
                             key={c.id}
                             className="rounded-full bg-blush-100 px-2.5 py-0.5 text-xs font-medium text-wine-900"
@@ -433,17 +494,17 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
               >
                 <div>
                   <h3 className="font-display text-2xl font-semibold text-wine-950">
-                    Kindly Reply (RSVP)
+                    {tr('Kindly Reply (RSVP)', 'આપનો જવાબ મોકલો (RSVP)')}
                   </h3>
                   <p className="mt-1 text-xs text-wine-muted">
-                    Fields marked with <span aria-hidden="true">*</span> are required.
+                    {tr('Fields marked with * are required.', '* ચિહ્નિત વિગતો ફરજિયાત છે.')}
                   </p>
                 </div>
 
                 {/* Full Name */}
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor={nameId} className="text-sm font-semibold text-wine-900">
-                    Full Name <span aria-hidden="true">*</span>
+                    {tr('Full Name', 'પૂરું નામ')} <span aria-hidden="true">*</span>
                   </label>
                   <input
                     ref={nameInputRef}
@@ -479,10 +540,14 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
                 {/* Phone / WhatsApp Number */}
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor={phoneId} className="text-sm font-semibold text-wine-900">
-                    Phone or WhatsApp Number <span aria-hidden="true">*</span>
+                    {tr('Phone or WhatsApp Number', 'ફોન અથવા વોટ્સએપ નંબર')}{' '}
+                    <span aria-hidden="true">*</span>
                   </label>
                   <span id={phoneHintId} className="text-xs text-wine-muted">
-                    Format: 10-digit mobile number (or with country code).
+                    {tr(
+                      'Format: 10-digit mobile number (or with country code).',
+                      '૧૦ અંકનો મોબાઈલ નંબર દાખલ કરો.',
+                    )}
                   </span>
                   <input
                     ref={phoneInputRef}
@@ -517,13 +582,13 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
                 {/* Attendance Choice (Radio Group for 2 Options) */}
                 <fieldset className="space-y-2">
                   <legend className="text-sm font-semibold text-wine-900">
-                    Will you be joining us?
+                    {tr('Will you be joining us?', 'શું આપ શુભ પ્રસંગે પધારશો?')}
                   </legend>
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     {(
                       [
-                        { value: 'attending', label: 'Joyfully Accepts' },
-                        { value: 'declining', label: 'Regretfully Declines' },
+                        { value: 'attending', label: tr('Joyfully Accepts', 'આનંદપૂર્વક સ્વીકારું છું') },
+                        { value: 'declining', label: tr('Regretfully Declines', 'દિલગીરીપૂર્વક હાજર રહી શકીશ નહીં') },
                       ] as const
                     ).map((option) => {
                       const isChecked = formState.attendance === option.value;
@@ -560,7 +625,7 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
                     {/* Number of Guests */}
                     <div className="flex flex-col gap-1.5">
                       <label htmlFor={countId} className="text-sm font-semibold text-wine-900">
-                        Number of Guests
+                        {tr('Number of Guests', 'મહેમાનોની સંખ્યા')}
                       </label>
                       <div className="flex items-center gap-3">
                         <Users className="h-4 w-4 text-wine-700" aria-hidden="true" />
@@ -588,10 +653,10 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
                     {/* Celebrations Attending Checkboxes */}
                     <fieldset className="space-y-2">
                       <legend className="text-sm font-semibold text-wine-900">
-                        Celebrations You Plan to Attend
+                        {tr('Celebrations You Plan to Attend', 'આપ કયા પ્રસંગોમાં હાજરી આપશો')}
                       </legend>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        {ALL_CEREMONIES.map((ev) => {
+                        {ceremonies.map((ev) => {
                           const checked = formState.selectedEventIds.includes(ev.id);
                           const cbId = `rsvp-ev-${ev.id}-${uid}`;
                           return (
@@ -613,9 +678,11 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
                                 className="mt-0.5 h-4 w-4 shrink-0 accent-wine-700"
                               />
                               <span>
-                                <span className="block font-semibold">{ev.name}</span>
+                                <span className="block font-semibold">
+                                  {translateDataText(ev.name, lang)}
+                                </span>
                                 <span className="text-xs text-sage-600">
-                                  Day {ev.day} · {ev.timeLabel}
+                                  {translateDataText(ev.timeLabel, lang)}
                                 </span>
                               </span>
                             </label>
@@ -629,7 +696,10 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
                 {/* Warm Wishes */}
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor={wishesId} className="text-sm font-semibold text-wine-900">
-                    Blessings or Message for Vasu &amp; Riddhi (Optional)
+                    {tr(
+                      `Blessings or Message for ${side === 'riddhi' ? 'Riddhi & Vasu' : 'Vasu & Riddhi'} (Optional)`,
+                      `${side === 'riddhi' ? 'રિદ્ધિ અને વાસુ' : 'વાસુ અને રિદ્ધિ'} માટે શુભેચ્છા સંદેશ (વૈકલ્પિક)`,
+                    )}
                   </label>
                   <textarea
                     id={wishesId}
@@ -662,12 +732,12 @@ export function FamilyRsvpSection({ isMotionPaused }: FamilyRsvpSectionProps) {
                         className="h-4 w-4 animate-spin text-marigold-300"
                         aria-hidden="true"
                       />
-                      <span>Saving RSVP...</span>
+                      <span>{tr('Saving RSVP...', 'માહિતી સાચવી રહ્યા છીએ...')}</span>
                     </>
                   ) : (
                     <>
                       <Send className="h-4 w-4 text-marigold-300" aria-hidden="true" />
-                      <span>Confirm RSVP</span>
+                      <span>{tr('Confirm RSVP', 'જવાબ કન્ફર્મ કરો')}</span>
                     </>
                   )}
                 </button>

@@ -1,27 +1,44 @@
 import { useEffect, useState } from 'react';
+import { useLanguage } from '@/context/LanguageContext';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
-
-const STORY_CHAPTERS = [
-  { id: 'hero', label: 'Welcome' },
-  { id: 'day-one', label: 'Day 1' },
-  { id: 'day-two', label: 'Day 2' },
-  { id: 'venue', label: 'Venues' },
-  { id: 'family-rsvp', label: 'RSVP' },
-  { id: 'finale', label: 'Mandap' },
-] as const;
 
 interface StoryProgressTrackerProps {
   visible: boolean;
+  hasDayOne: boolean;
+  hasDayTwo: boolean;
 }
 
 /**
  * Scroll-linked botanical story progress bar & floating chapter navigator
  * so guests can see where they are in the invitation and jump to any chapter.
  */
-export function StoryProgressTracker({ visible }: StoryProgressTrackerProps) {
+export function StoryProgressTracker({
+  visible,
+  hasDayOne,
+  hasDayTwo,
+}: StoryProgressTrackerProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const { tr } = useLanguage();
   const [scrollPercent, setScrollPercent] = useState(0);
   const [activeId, setActiveId] = useState<string>('hero');
+
+  const chapters =
+    hasDayOne && hasDayTwo
+      ? ([
+          { id: 'hero', label: tr('Welcome', 'સ્વાગત') },
+          { id: 'day-one', label: tr('Day 1', 'દિવસ ૧') },
+          { id: 'day-two', label: tr('Day 2', 'દિવસ ૨') },
+          { id: 'venue', label: tr('Venues', 'સ્થળ') },
+          { id: 'family-rsvp', label: tr('RSVP', 'જવાબ') },
+          { id: 'finale', label: tr('Mandap', 'મંડપ') },
+        ] as const)
+      : ([
+          { id: 'hero', label: tr('Welcome', 'સ્વાગત') },
+          { id: hasDayOne ? 'day-one' : 'day-two', label: tr('Event', 'પ્રસંગ') },
+          { id: 'venue', label: tr('Venue', 'સ્થળ') },
+          { id: 'family-rsvp', label: tr('RSVP', 'જવાબ') },
+          { id: 'finale', label: tr('Mandap', 'મંડપ') },
+        ] as const);
 
   useEffect(() => {
     if (!visible) return;
@@ -33,8 +50,8 @@ export function StoryProgressTracker({ visible }: StoryProgressTrackerProps) {
       setScrollPercent(pct);
 
       const triggerY = window.scrollY + window.innerHeight * 0.35;
-      let current: string = STORY_CHAPTERS[0].id;
-      for (const ch of STORY_CHAPTERS) {
+      let current: string = chapters[0].id;
+      for (const ch of chapters) {
         const el = document.getElementById(ch.id);
         if (el && el.offsetTop <= triggerY) {
           current = ch.id;
@@ -50,7 +67,7 @@ export function StoryProgressTracker({ visible }: StoryProgressTrackerProps) {
       window.removeEventListener('scroll', updateProgress);
       window.removeEventListener('resize', updateProgress);
     };
-  }, [visible]);
+  }, [visible, hasDayOne, hasDayTwo]);
 
   if (!visible) return null;
 
@@ -65,7 +82,6 @@ export function StoryProgressTracker({ visible }: StoryProgressTrackerProps) {
       aria-label="Invitation chapters"
       className="fixed bottom-3 left-1/2 z-40 w-[calc(100%-1rem)] max-w-md -translate-x-1/2 rounded-full border border-wine-700/15 bg-ivory-50/95 px-2 py-1.5 shadow-card backdrop-blur-md sm:w-[calc(100%-1.5rem)] sm:px-3"
     >
-      {/* Thin botanical progress track */}
       <div
         aria-hidden="true"
         className="mx-2 mb-1 h-0.5 overflow-hidden rounded-full bg-wine-700/10"
@@ -76,8 +92,12 @@ export function StoryProgressTracker({ visible }: StoryProgressTrackerProps) {
         />
       </div>
 
-      <ul className="grid grid-cols-6 items-center gap-0.5 text-center">
-        {STORY_CHAPTERS.map((ch) => {
+      <ul
+        className={`grid items-center gap-0.5 text-center ${
+          chapters.length === 6 ? 'grid-cols-6' : 'grid-cols-5'
+        }`}
+      >
+        {chapters.map((ch) => {
           const isActive = activeId === ch.id;
           return (
             <li key={ch.id} className="min-w-0">

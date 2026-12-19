@@ -10,6 +10,7 @@ import {
 import { BotanicalCorner } from '@/components/florals/BotanicalCorner';
 import { SectionContainer } from '@/components/layout/SectionContainer';
 import { AttireMannequins } from '@/components/ui/AttireMannequins';
+import { translateDataText, useLanguage } from '@/context/LanguageContext';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { FLORAL_MOTION, gsap, useGSAP } from '@/lib/gsap';
 import type { CeremonyEvent } from '@/types/wedding';
@@ -20,6 +21,8 @@ interface CelebrationDaySectionProps {
   dateDisplay: string;
   dayOfWeek: string;
   city: string;
+  badgeLabel?: string;
+  headingLabel?: string;
   events: readonly CeremonyEvent[];
   theme: 'garden' | 'festive';
   isMotionPaused: boolean;
@@ -54,6 +57,7 @@ function CeremonyCard({
   cardAccent,
 }: CeremonyCardProps) {
   const [isActiveMoment, setIsActiveMoment] = useState(false);
+  const { lang, tr } = useLanguage();
   const defaultGent = event.gentlemanOptions[event.defaultGentlemanIndex ?? 0] ?? event.gentlemanOptions[0];
   const defaultLady = event.ladyOptions[event.defaultLadyIndex ?? 0] ?? event.ladyOptions[0];
 
@@ -114,11 +118,11 @@ function CeremonyCard({
         <div className="space-y-2.5">
           <div>
             <h3 className="font-display text-2xl font-semibold leading-snug text-wine-950">
-              {event.name}
+              {translateDataText(event.name, lang)}
             </h3>
             {event.description ? (
               <p className="mt-0.5 text-xs font-medium italic text-wine-muted sm:text-sm">
-                {event.description}
+                {translateDataText(event.description, lang)}
               </p>
             ) : null}
           </div>
@@ -127,7 +131,7 @@ function CeremonyCard({
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-marigold-400/60 bg-marigold-100 px-3 py-1 text-xs font-bold tracking-wide tabular-nums text-wine-950">
               <Clock className="h-3.5 w-3.5 text-wine-700" aria-hidden="true" />
-              <span>{event.timeLabel}</span>
+              <span>{translateDataText(event.timeLabel, lang)}</span>
             </span>
 
             <a
@@ -137,7 +141,7 @@ function CeremonyCard({
               className="inline-flex min-h-[34px] items-center gap-1.5 text-xs font-medium text-sage-600 underline-offset-4 hover:text-wine-700 hover:underline sm:text-sm"
             >
               <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{event.venueName}</span>
+              <span>{translateDataText(event.venueName, lang)}</span>
               <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
             </a>
           </div>
@@ -157,10 +161,10 @@ function CeremonyCard({
           <div className="min-w-0 flex-1 text-left">
             <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-sage-600 uppercase">
               <Shirt className="h-3.5 w-3.5 shrink-0 text-wine-700" aria-hidden="true" />
-              <span>Dress Code</span>
+              <span>{tr('Dress Code', 'પોશાક')}</span>
             </p>
             <p className="mt-1 text-sm font-semibold leading-snug text-wine-950">
-              {event.dressCodeSummary}
+              {translateDataText(event.dressCodeSummary, lang)}
             </p>
           </div>
         </div>
@@ -180,11 +184,14 @@ export function CelebrationDaySection({
   dateDisplay,
   dayOfWeek,
   city,
+  badgeLabel,
+  headingLabel,
   events,
   theme,
   isMotionPaused,
 }: CelebrationDaySectionProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const { lang, tr } = useLanguage();
   const scopeRef = useRef<HTMLDivElement>(null);
 
   const styles = THEME_STYLES[theme];
@@ -243,24 +250,30 @@ export function CelebrationDaySection({
             className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold tracking-wider uppercase ${styles.badgeBg}`}
           >
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            {styles.subtitle}
+            {badgeLabel
+              ? lang === 'gu'
+                ? `${tr('Wedding Celebration', 'લગ્ન મહોત્સવ')} · ${translateDataText(dateDisplay, lang)}`
+                : badgeLabel
+              : `${tr(dayNumber === 1 ? 'Day One' : 'Day Two', dayNumber === 1 ? 'દિવસ ૧' : 'દિવસ ૨')} · ${translateDataText(dateDisplay, lang)}`}
           </span>
 
           <h2 className="mt-3 font-display text-2xl font-semibold text-wine-950 sm:text-4xl">
-            Day {dayNumber} · {dateDisplay}
+            {headingLabel
+              ? translateDataText(headingLabel, lang)
+              : `${tr(`Day ${dayNumber}`, `દિવસ ${dayNumber === 1 ? '૧' : '૨'}`)} · ${translateDataText(dateDisplay, lang)}`}
           </h2>
 
           <div className="mt-2.5 flex flex-wrap items-center justify-center gap-3 text-xs font-medium text-wine-800/85 sm:text-sm">
             <span className="inline-flex items-center gap-1.5">
               <CalendarHeart className="h-4 w-4 text-wine-700" aria-hidden="true" />
-              {dayOfWeek}
+              {translateDataText(dayOfWeek, lang)}
             </span>
             <span aria-hidden="true" className="text-marigold-500">
               •
             </span>
             <span className="inline-flex items-center gap-1.5 text-sage-600">
               <MapPin className="h-4 w-4" aria-hidden="true" />
-              {city}
+              {translateDataText(city, lang)}
             </span>
           </div>
         </div>

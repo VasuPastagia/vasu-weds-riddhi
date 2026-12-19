@@ -1,5 +1,7 @@
 import type { AttireLookId } from '@/components/ui/AttireMannequins';
 
+export type InviteSide = 'vasu' | 'vasu-sangeet' | 'riddhi';
+
 export type SectionId =
   | 'entrance'
   | 'hero'
@@ -80,11 +82,23 @@ export interface WeddingSectionMeta {
   readonly status: 'complete' | 'scaffolded' | 'planned';
 }
 
+export interface SideScheduleConfig {
+  readonly side: InviteSide;
+  readonly displayDates: string;
+  readonly countdownStartIso: string;
+  readonly calendarDates: string;
+  readonly dayOneEvents: readonly CeremonyEvent[];
+  readonly dayTwoEvents: readonly CeremonyEvent[];
+  readonly venues: readonly VenueDetails[];
+}
+
 export interface WeddingData {
   readonly couple: CoupleInfo;
   readonly scheduleMeta: WeddingDateSummary;
   readonly dayOneEvents: readonly CeremonyEvent[];
   readonly dayTwoEvents: readonly CeremonyEvent[];
+  readonly riddhiDayTwoEvents: readonly CeremonyEvent[];
   readonly venues: readonly VenueDetails[];
+  readonly riddhiVenues: readonly VenueDetails[];
   readonly sections: readonly WeddingSectionMeta[];
 }
